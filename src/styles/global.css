@@ -358,3 +358,45 @@ tfoot th, tfoot td { font-weight: 700; background: var(--bg-soft); }
 .rtip { position: absolute; left: 0; top: 0; min-width: 0; max-width: 300px; font-size: .8rem; }
 .tbl-scroll.tall { max-height: 460px; }
 .ext-links { gap: .5rem; } .ext-links li { overflow-wrap: anywhere; }
+
+/* ---------- Mercado (Data912, fuente no oficial) ---------- */
+.mk { padding-bottom: 3rem; }
+.mk-notice { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .9rem; margin-top: 1.25rem; padding: .85rem 1.1rem; border-radius: var(--radius-sm); background: color-mix(in srgb, var(--sun) 16%, var(--surface)); border: 1px solid color-mix(in srgb, var(--sun) 55%, var(--line)); }
+.mk-notice p { font-size: .95rem; flex: 1 1 22rem; }
+.mk-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; margin-top: .75rem; }
+.mk-bar .live-status { margin: 0; }
+.mk-bar .btn { min-height: 40px; padding-block: .45rem; }
+.mk-bar .btn:disabled { opacity: .6; cursor: progress; }
+.mk .panel h2 { font-size: 1.35rem; }
+.mk-ctl { margin: .8rem 0 .2rem; }
+.mk-h3 { font-size: 1rem; margin: .9rem 0 .5rem; color: var(--ink-2); font-weight: 600; }
+.mk-h4 { font: 700 .95rem var(--font-display); margin: 0 0 .5rem; }
+.mk-up { color: var(--good); } .mk-down { color: var(--bad); }
+.mk-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem 2rem; }
+@media (max-width: 720px) { .mk-cols { grid-template-columns: 1fr; } }
+.mk-bars { list-style: none; margin: 0; padding: 0; display: grid; gap: .45rem; }
+.mk-bars li { display: grid; grid-template-columns: 4.6rem 1fr 6rem; align-items: center; gap: .6rem; font-size: .9rem; }
+.mk-t { font-weight: 650; overflow: hidden; text-overflow: ellipsis; }
+.mk-track { background: var(--bg-soft); border-radius: 4px; height: 14px; overflow: hidden; }
+.mk-track i { display: block; height: 100%; border-radius: 0 4px 4px 0; }
+.mk-bars.up .mk-track i { background: var(--good); } .mk-bars.down .mk-track i { background: var(--bad); }
+.mk-bars b { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--ink); }
+@media (max-width: 420px) { .mk-bars li { grid-template-columns: 4rem 1fr 5.4rem; gap: .4rem; font-size: .85rem; } }
+.mk-empty { padding: .8rem 0; color: var(--muted); font-size: .92rem; }
+.mk .tbl-scroll { margin-top: .6rem; }
+td.mk-up, td.mk-down { font-weight: 600; }
+td.mk-l { text-align: left; color: var(--ink-2); }
+.mk-figs { grid-template-columns: repeat(4, 1fr); margin: 1rem 0 .5rem; }
+@media (max-width: 640px) { .mk-figs { grid-template-columns: repeat(2, 1fr); } }
+.mk-q input { width: min(26rem, 100%); }
+.mk-q { flex: 1 1 16rem; } .mk-count { margin: 0; }
+th[aria-sort] { padding: 0; }
+.mk-sort { font: inherit; font-weight: 650; color: inherit; background: none; border: 0; padding: .45rem .75rem; min-height: 40px; width: 100%; text-align: inherit; cursor: pointer; white-space: nowrap; }
+.mk-sort:hover { background: var(--surface-2); }
+th:first-child .mk-sort { text-align: left; }
+.mk-gloss { margin-top: 2.5rem; }
+.mk-dl { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: .75rem; margin: 1rem 0 .5rem; }
+.mk-dl > div { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: .8rem 1rem; }
+.mk-dl dt { font: 700 1rem var(--font-display); } .mk-dl dd { margin: .25rem 0 0; color: var(--ink-2); font-size: .9rem; }
+/* Con el link extra de Mercado, el menú de escritorio necesita algo menos de aire entre 1101 y 1360 px */
+@media (min-width: 1101px) and (max-width: 1360px) { nav.main a { padding-inline: .5rem; font-size: .88rem; } .bar { gap: .75rem; } nav.main { gap: .5rem; } }

@@ -37,6 +37,7 @@ const specsJSON = JSON.stringify(liveSpecs()).replace(/</g, '\\u003c');
           </ul>
           <ul class="util">
             <li><a href={`${base}/datos`} aria-current={active === 'datos' ? 'page' : undefined}>Todos los datos</a></li>
+            <li><a href={`${base}/mercado`} aria-current={active === 'mercado' ? 'page' : undefined}>Mercado</a></li>
             <li><a href={`${base}/acerca`} aria-current={active === 'acerca' ? 'page' : undefined}>Acerca</a></li>
           </ul>
         </nav>
@@ -55,7 +56,7 @@ const specsJSON = JSON.stringify(liveSpecs()).replace(/</g, '\\u003c');
         </nav>
         <nav aria-label="Sitio">
           <h2>Sitio</h2>
-          <ul><li><a href={`${base}/datos`}>Todos los datos</a></li><li><a href={`${base}/acerca`}>Acerca del sitio</a></li><li><a href="#top">Volver arriba</a></li></ul>
+          <ul><li><a href={`${base}/datos`}>Todos los datos</a></li><li><a href={`${base}/mercado`}>Mercado (fuente no oficial)</a></li><li><a href={`${base}/acerca`}>Acerca del sitio</a></li><li><a href="#top">Volver arriba</a></li></ul>
         </nav>
       </div>
     </footer>

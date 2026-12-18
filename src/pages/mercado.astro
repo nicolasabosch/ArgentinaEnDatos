@@ -1,0 +1,106 @@
+---
+import Base from '../layouts/Base.astro';
+import SourceBadge from '../components/SourceBadge.astro';
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const unofficial = { official: false, sourceNote: 'Data912 es un servicio privado, no oficial' };
+// Glosario adaptado de PruebaMercado (public/js/content.js y la guía de app.js).
+const glosario = [
+  ['Variación diaria', 'Cuánto cambió el precio respecto del cierre anterior, en porcentaje. Verde (▲) sube, rojo (▼) baja; el tamaño del cambio importa tanto como el signo.'],
+  ['Volumen', 'Cuánto se operó de ese activo en la rueda. Un cambio de precio con poco volumen dice menos que uno con mucho: por eso los rankings de arriba sólo incluyen activos con operaciones.'],
+  ['Acción', 'Una participación en una empresa. Su precio sube o baja según expectativas de ganancias, contexto económico, liquidez y apetito por riesgo.'],
+  ['CEDEAR', 'Un certificado local que representa acciones o ETFs del exterior. Se opera en pesos y suele moverse por dos fuerzas: el activo internacional y el dólar implícito.'],
+  ['Bono', 'Un préstamo al emisor. Si el precio baja, el mercado está pidiendo más rendimiento o percibe más riesgo.'],
+  ['Dólar MEP', 'Un dólar implícito que surge de comprar un activo en pesos y venderlo en dólares dentro del mercado local. Se calcula con la relación de precios del mismo bono en ambas monedas.'],
+  ['Dólar CCL', 'Parecido al MEP, pero conecta el precio local con el del activo en el exterior (contado con liquidación). Refleja el costo de pasar valor fuera del mercado local.'],
+  ['LECAP', 'Letra capitalizable en pesos. Paga una tasa fija implícita y capitaliza intereses hasta el vencimiento: se conoce la tasa en pesos desde el inicio.'],
+  ['CER', 'Instrumento cuyo capital se actualiza por el coeficiente CER, que sigue al IPC. Su precio también se mueve por tasas y expectativas.'],
+  ['TAMAR', 'Paga una tasa que cambia con una referencia mayorista bancaria, en lugar de quedar fija.'],
+  ['Dólar linked', 'No entrega dólares: paga pesos ajustados por la evolución del tipo de cambio oficial.'],
+  ['Hard dollar', 'Deuda cuyo flujo está denominado en dólares. Cambia el riesgo principal respecto de un bono en pesos.'],
+  ['Instrumento y ticker', 'Cada bono, letra, acción o CEDEAR es un instrumento. El ticker es sólo su nombre corto; lo que importa es qué activo representa y en qué moneda cotiza.'],
+];
+---
+<Base title="Mercado" description="Acciones, CEDEARs, bonos y dólares MEP y CCL: variaciones, volumen y buscador de tickers, con datos de Data912 (fuente no oficial)." active="mercado">
+  <section class="page-head">
+    <div class="wrap">
+      <nav class="crumbs" aria-label="Migas de pan"><ol><li><a href={`${base}/`}>Inicio</a></li><li aria-current="page">Mercado</li></ol></nav>
+      <h1>Mercado</h1>
+      <p class="lede">Qué se mueve, dónde hay volumen y a cuánto cotizan el MEP y el CCL implícitos. Una sección aparte de los indicadores oficiales.</p>
+    </div>
+  </section>
+
+  <div class="wrap mk">
+    <aside class="mk-notice" aria-label="Aviso sobre la fuente">
+      <SourceBadge d={unofficial} />
+      <p><strong>Datos de mercado de Data912, una fuente privada y no oficial. Pueden tener demora y no son una recomendación de inversión.</strong></p>
+    </aside>
+
+    <div class="mk-bar">
+      <p class="live-status" id="mk-status" role="status" aria-live="polite">Consultando Data912…</p>
+      <button type="button" class="btn ghost" id="mk-refresh">Actualizar ahora</button>
+    </div>
+    <p class="warn" id="mk-fail" role="alert" hidden></p>
+
+    <section class="panel" aria-labelledby="h-mov">
+      <h2 id="h-mov">Qué se mueve</h2>
+      <p class="lede-sm">Variación diaria de los activos con operaciones. Se actualiza solo cada un minuto mientras tengas la pestaña a la vista.</p>
+      <div class="ctl-row mk-ctl">
+        <div class="seg" id="mk-market" role="group" aria-label="Mercado">
+          <button type="button" data-v="arg_stocks" aria-pressed="true">Acciones</button>
+          <button type="button" data-v="arg_cedears" aria-pressed="false">CEDEARs</button>
+          <button type="button" data-v="arg_bonds" aria-pressed="false">Bonos</button>
+        </div>
+      </div>
+      <h3 id="mk-movers-title" class="mk-h3">Acciones argentinas: variación diaria</h3>
+      <div class="mk-cols">
+        <div><h4 class="mk-h4 mk-up">▲ Suben</h4><div id="mk-up"></div></div>
+        <div><h4 class="mk-h4 mk-down">▼ Bajan</h4><div id="mk-down"></div></div>
+      </div>
+      <p class="status" id="mk-movers-note"></p>
+    </section>
+
+    <section class="panel" aria-labelledby="h-vol">
+      <h2 id="h-vol">Dónde hay volumen</h2>
+      <h3 id="mk-vol-title" class="mk-h3">Acciones argentinas: mayor volumen</h3>
+      <p class="lede-sm">Sigue el mercado elegido arriba. El volumen es el que informa Data912 para la rueda.</p>
+      <div id="mk-vol"></div>
+    </section>
+
+    <section class="panel" aria-labelledby="h-imp">
+      <h2 id="h-imp">Dólar implícito: MEP y CCL</h2>
+      <p class="lede-sm">Cotización que surge de los precios de cada instrumento en pesos y en dólares. No es una cotización oficial.</p>
+      <div class="ctl-row mk-ctl">
+        <div class="seg" id="mk-dollar" role="group" aria-label="Tipo de dólar implícito">
+          <button type="button" data-v="mep" aria-pressed="true">MEP por bono</button>
+          <button type="button" data-v="ccl" aria-pressed="false">CCL por acción y CEDEAR</button>
+        </div>
+      </div>
+      <dl class="figs mk-figs" id="mk-imp-sum"></dl>
+      <div id="mk-imp"></div>
+      <p class="status" id="mk-imp-note"></p>
+    </section>
+
+    <section class="panel" aria-labelledby="h-bus">
+      <h2 id="h-bus">Buscá un ticker</h2>
+      <p class="lede-sm">Acciones, CEDEARs y bonos en una sola tabla. Tocá el título de una columna para ordenarla.</p>
+      <div class="ctl-row mk-ctl">
+        <label class="mk-q"><span class="sr-only">Buscar por ticker</span><input id="mk-q" type="search" placeholder="Ticker, por ejemplo AL30 o GGAL" autocomplete="off" spellcheck="false" /></label>
+        <span class="status mk-count" id="mk-search-count" aria-live="polite"></span>
+      </div>
+      <div id="mk-search-out"></div>
+    </section>
+
+    <section class="mk-gloss" aria-labelledby="h-glo">
+      <h2 id="h-glo">Glosario</h2>
+      <p class="lede-sm">Para leer los datos de esta página sin conocimientos previos. Es información general, no asesoramiento financiero.</p>
+      <dl class="mk-dl">
+        {glosario.map(([t, d]) => <div><dt>{t}</dt><dd>{d}</dd></div>)}
+      </dl>
+      <p class="status">Fuente de los datos: <a href="https://data912.com/">Data912</a> (servicio privado, no oficial; puede tener demora o interrupciones).</p>
+    </section>
+  </div>
+
+  <script>
+    import '../scripts/mercado.js';
+  </script>
+</Base>

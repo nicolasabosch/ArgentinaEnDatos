@@ -71,6 +71,10 @@ Para encontrar URLs de CSV: `https://datos.gob.ar/api/3/action/package_show?id=<
 - **Para probar el caso de falla:** en la consola del navegador, `localStorage.setItem('aed-api-base', 'https://host-inexistente.invalid/')` y recargar (redirige tanto la API de series como la del BCRA); para volver, `localStorage.removeItem('aed-api-base')`.
 - Elementos que se actualizan: los marcados con `data-live="<id>"` y `data-live-kind` (`card`, `figs`, `star`, `last`, `row`, `status`) y `data-live-asof` («Último dato publicado»).
 
+## Mercado (Data912)
+
+`/mercado` queda fuera de los temas y del inicio (link en el menú utilitario y en el pie). Muestra acciones, CEDEARs, bonos y dólar MEP/CCL implícitos con datos de [Data912](https://data912.com) (`/live/{mep,ccl,arg_stocks,arg_cedears,arg_bonds}`, CORS `*`), **fuente privada y no oficial** (aviso fijo + badge). Se consulta sólo desde el navegador (`src/scripts/mercado.js`, lógica pura en `src/lib/mercado.js`), sin snapshot: timeout de 8 s, error por mercado (se conserva la última lectura buena) y refresco cada ~60 s sólo con la pestaña visible. Respeta `localStorage 'aed-api-base'` para probar la falla; `?refresh=<ms>` acorta el intervalo para pruebas.
+
 ## Cómo actualizar los datos
 
 Volvé a correr `npm run fetch-data` y hacé commit de `public/data/`. Es necesario para los datasets que no son de la API de series, y conviene igual para los de la API: el snapshot es el respaldo si la API no responde y define desde dónde se pide el tramo en vivo. No hay actualización automática ni deploy configurados (ver «Pendiente»).
