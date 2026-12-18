@@ -58,7 +58,7 @@
       },
       {
         "date": "2025-04-01",
-        "label": "Nuevo régimen cambiario (bandas)"
+        "label": "Bandas cambiarias"
       }
     ]
   },
@@ -115,7 +115,7 @@
       },
       {
         "date": "2025-04-01",
-        "label": "Nuevo régimen cambiario (bandas)"
+        "label": "Bandas cambiarias"
       }
     ]
   },
@@ -168,7 +168,7 @@
       },
       {
         "date": "2025-04-01",
-        "label": "Nuevo régimen cambiario (bandas)"
+        "label": "Bandas cambiarias"
       }
     ]
   },
@@ -220,7 +220,7 @@
       },
       {
         "date": "2025-04-01",
-        "label": "Nuevo régimen cambiario (bandas)"
+        "label": "Bandas cambiarias"
       }
     ]
   },
@@ -271,7 +271,7 @@
       },
       {
         "date": "2025-04-01",
-        "label": "Nuevo régimen cambiario (bandas)"
+        "label": "Bandas cambiarias"
       }
     ]
   },
@@ -322,7 +322,7 @@
       },
       {
         "date": "2025-04-01",
-        "label": "Nuevo régimen cambiario (bandas)"
+        "label": "Bandas cambiarias"
       }
     ]
   },
@@ -374,7 +374,7 @@
       },
       {
         "date": "2025-04-01",
-        "label": "Nuevo régimen cambiario (bandas)"
+        "label": "Bandas cambiarias"
       }
     ]
   },
@@ -424,7 +424,7 @@
       },
       {
         "date": "2025-04-01",
-        "label": "Nuevo régimen cambiario (bandas)"
+        "label": "Bandas cambiarias"
       }
     ]
   },
@@ -476,7 +476,7 @@
       },
       {
         "date": "2025-04-01",
-        "label": "Nuevo régimen cambiario (bandas)"
+        "label": "Bandas cambiarias"
       }
     ]
   },
@@ -487,6 +487,7 @@
     "chart": "line",
     "kind": "timeseries",
     "id": "saldo-comercial",
+    "changeKind": "abs",
     "title": "Saldo comercial",
     "category": "Comercio exterior",
     "description": "Saldo de la balanza comercial (exportaciones menos importaciones).",
@@ -526,7 +527,7 @@
       },
       {
         "date": "2025-04-01",
-        "label": "Nuevo régimen cambiario (bandas)"
+        "label": "Bandas cambiarias"
       }
     ]
   },
@@ -576,7 +577,7 @@
       },
       {
         "date": "2025-04-01",
-        "label": "Nuevo régimen cambiario (bandas)"
+        "label": "Bandas cambiarias"
       }
     ]
   },
@@ -626,7 +627,7 @@
       },
       {
         "date": "2025-04-01",
-        "label": "Nuevo régimen cambiario (bandas)"
+        "label": "Bandas cambiarias"
       }
     ]
   },
@@ -696,7 +697,7 @@
       },
       {
         "date": "2025-04-01",
-        "label": "Nuevo régimen cambiario (bandas)"
+        "label": "Bandas cambiarias"
       }
     ]
   },
@@ -766,7 +767,7 @@
       },
       {
         "date": "2025-04-01",
-        "label": "Nuevo régimen cambiario (bandas)"
+        "label": "Bandas cambiarias"
       }
     ]
   },
@@ -823,7 +824,7 @@
       },
       {
         "date": "2025-04-01",
-        "label": "Nuevo régimen cambiario (bandas)"
+        "label": "Bandas cambiarias"
       }
     ]
   },
@@ -891,7 +892,7 @@
       },
       {
         "date": "2025-04-01",
-        "label": "Nuevo régimen cambiario (bandas)"
+        "label": "Bandas cambiarias"
       }
     ]
   },
@@ -959,7 +960,7 @@
       },
       {
         "date": "2025-04-01",
-        "label": "Nuevo régimen cambiario (bandas)"
+        "label": "Bandas cambiarias"
       }
     ]
   },
@@ -1031,7 +1032,7 @@
       },
       {
         "date": "2025-04-01",
-        "label": "Nuevo régimen cambiario (bandas)"
+        "label": "Bandas cambiarias"
       }
     ]
   },
@@ -1099,7 +1100,7 @@
       },
       {
         "date": "2025-04-01",
-        "label": "Nuevo régimen cambiario (bandas)"
+        "label": "Bandas cambiarias"
       }
     ]
   },
@@ -1154,7 +1155,7 @@
       },
       {
         "date": "2025-04-01",
-        "label": "Nuevo régimen cambiario (bandas)"
+        "label": "Bandas cambiarias"
       }
     ]
   },

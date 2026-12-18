@@ -14,7 +14,7 @@ const st = stats(d);
 const related = byTopic(d.topic).filter((x) => x.id !== d.id).slice(0, 3);
 const arrow = { up: '▲', down: '▼', flat: '■' };
 const mk = (ch, title, label) => { const f = fmtDelta(ch); return f && { f, title, label, tone: st.tone(ch) }; };
-const pp = st?.mom?.kind === 'pp';
+const pp = st?.mom?.kind === 'pp' || st?.mom?.kind === 'abs';
 const figs = st ? [mk(st.mom, 'Variación vs período anterior', 'vs ' + st.prevLabel), st.yoy && mk(st.yoy, pp ? 'Cambio frente a hace un año' : 'Variación interanual', 'vs ' + st.yoyLabel)].filter(Boolean) : [];
 const cfg = { annotations: d.annotations, topic: d.topic, plain: d.topic === 'trabajo' };
 ---

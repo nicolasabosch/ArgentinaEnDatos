@@ -63,7 +63,9 @@ export function fmtDelta(change) {
   if (!change) return null;
   const { kind, delta } = change;
   const r = Math.abs(delta) < 0.05 ? 0 : Math.abs(delta);
-  return { dir: r === 0 ? 'flat' : delta > 0 ? 'up' : 'down', text: `${nf(r, r >= 100 ? 0 : 1)}${kind === 'pp' ? ' pp' : ' %'}` };
+  const dir = r === 0 ? 'flat' : delta > 0 ? 'up' : 'down';
+  if (kind === 'abs') return { dir, text: fmtValue(r, change.unit) };
+  return { dir, text: `${nf(r, r >= 100 ? 0 : 1)}${kind === 'pp' ? ' pp' : ' %'}` };
 }
 
 // Escala del eje Y: formateador de ticks + rótulo de unidad coherentes entre sí (evita "M" sobre "millones").

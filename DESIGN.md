@@ -58,7 +58,7 @@ Cargar `dataviz` antes de tocar gráficos. Requisitos:
   - 2018-05: Crisis cambiaria
   - 2020-03: Pandemia (ASPO)
   - 2023-12: Devaluación oficial
-  - 2025-04: Nuevo régimen cambiario (bandas)
+  - 2025-04: Bandas cambiarias
   No agregar otros eventos.
 - Barras para categóricos.
 - Accesible: `role="img"` + descripción textual, tabla alternativa "Ver como tabla".

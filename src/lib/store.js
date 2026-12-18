@@ -19,7 +19,7 @@ export function loadDatasets() {
     if (!existsSync(f)) continue; // entrada sin snapshot (fetch falló): no se publica
     const snap = JSON.parse(readFileSync(f, 'utf8'));
     const d = { ...snap, title: e.title, description: e.description, notes: e.notes ?? null, topic: e.topic, shortTitle: e.shortTitle ?? e.title,
-      goodDirection: e.goodDirection ?? 'neutral', whatIs: e.whatIs ?? null, howToRead: e.howToRead ?? null, annotations: e.annotations ?? [], historical: !!e.historical, featured: !!e.featured };
+      goodDirection: e.goodDirection ?? 'neutral', whatIs: e.whatIs ?? null, howToRead: e.howToRead ?? null, annotations: e.annotations ?? [], historical: !!e.historical, featured: !!e.featured, changeKind: e.changeKind ?? null };
     cache.push(d);
   }
   return cache;
@@ -34,8 +34,10 @@ export const displayFreq = (d) => (d.monthlyRows ? 'monthly' : d.frequency);
 
 const pts = (d, idx) => displayRows(d).filter((r) => r[idx + 1] != null).map((r) => [r[0], r[idx + 1]]);
 
-function change(last, prev, unit) {
+// changeKind "abs": diferencia en la unidad del dato (para saldos que pueden cruzar el cero, donde un % no tiene sentido).
+function change(last, prev, unit, changeKind) {
   if (!prev) return null;
+  if (changeKind === 'abs') return { kind: 'abs', delta: last[1] - prev[1], unit };
   if (unit === '%') return { kind: 'pp', delta: last[1] - prev[1] };
   if (!prev[1]) return null;
   return { kind: 'pct', delta: (last[1] / prev[1] - 1) * 100 };
@@ -54,7 +56,7 @@ export function stats(d) {
   for (const r of p) { if (r[1] > max[1]) max = r; if (r[1] < min[1]) min = r; }
   return {
     idx, series: s, freq, last, prev, prevLabel: fmtPeriodShort(prev[0], freq), yoyLabel: yo ? fmtPeriodFull(yo[0], freq) : String(y - 1),
-    mom: change(last, prev, s.unit), yoy: freq === 'annual' ? null : change(last, yo, s.unit), max, min, points: p,
+    mom: change(last, prev, s.unit, d.changeKind), yoy: freq === 'annual' ? null : change(last, yo, s.unit, d.changeKind), max, min, points: p,
     // "bueno" / "malo" / "neutral" según la dirección que el catálogo declara como positiva
     tone(ch) {
       if (!ch || d.goodDirection === 'neutral') return 'neutral';

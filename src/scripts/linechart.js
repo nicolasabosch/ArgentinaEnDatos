@@ -59,7 +59,7 @@ export class LineChart {
 
     // eventos dentro del rango
     const evs = this.annotations.map((a) => ({ ...a, t: T(a.date) })).filter((a) => a.t >= t0 && a.t <= t1);
-    const charW = 5.7; let mode = 'none', levels = 0;
+    const charW = 6.2; let mode = 'none', levels = 0;
     const tickLabels = ticks.map((v) => ax.f(v));
     const ml = Math.max(...tickLabels.map((s) => s.length)) * 6.4 + 12, mr = narrow ? 14 : 18, mb = 26;
     const pw = W - ml - mr;
@@ -67,10 +67,19 @@ export class LineChart {
     if (evs.length) {
       if (narrow) mode = 'num';
       else {
-        const ends = []; let ok = true;
-        for (const e of evs) { const w = e.label.length * charW + 8, x = X(e.t), left = x + w > W - mr ? x - w - 4 : x + 4; e._x = x; e._w = w; e._l = left;
+        const ends = []; let clash = false;
+        for (const e of evs) e._x = X(e.t);
+        for (const e of evs) { const w = e.label.length * charW + 8, x = e._x;
+          // Lado de la etiqueta: preferir la derecha; evitar salirse del gráfico y cruzar la línea de otro evento.
+          const crosses = (l) => evs.some((o) => o !== e && o._x > l - 2 && o._x < l + w + 2);
+          const right = x + 4, leftSide = x - w - 4;
+          const fitsR = right + w <= W - 2, fitsL = leftSide >= 2; // las etiquetas pueden ocupar los márgenes del gráfico
+          const okR = fitsR && !crosses(right), okL = fitsL && !crosses(leftSide);
+          if (!okR && !okL) clash = true; // ningún lado limpio: se usan marcadores numerados con lista debajo
+          const left = okR ? right : okL ? leftSide : fitsR ? right : leftSide;
+          e._w = w; e._l = left;
           let lv = ends.findIndex((end) => end.every(([a, b]) => left + w < a || left > b)); if (lv < 0) { lv = ends.length; ends.push([]); } ends[lv].push([left, left + w]); e._lv = lv; }
-        levels = ends.length; mode = levels > 3 ? 'num' : 'text';
+        levels = ends.length; mode = levels > 3 || clash ? 'num' : 'text';
       }
     }
     const mt = mode === 'text' ? 10 + levels * 15 : mode === 'num' ? 26 : 14;
@@ -94,7 +103,8 @@ export class LineChart {
     // anotaciones
     evs.forEach((e, k) => {
       const x = X(e.t).toFixed(1);
-      s += `<line x1="${x}" x2="${x}" y1="${mt - (mode === 'text' ? 4 : 0)}" y2="${mt + ph}" stroke="${muted}" stroke-width="1" stroke-dasharray="3 3" opacity=".75"/>`;
+      // En modo texto, la línea sube hasta la fila de su propia etiqueta, para que se vea a qué evento corresponde.
+      s += `<line x1="${x}" x2="${x}" y1="${mode === 'text' ? 4 + e._lv * 15 : mt}" y2="${mt + ph}" stroke="${muted}" stroke-width="1" stroke-dasharray="3 3" opacity=".75"/>`;
       if (mode === 'text') s += `<text x="${e._l < e._x ? e._x - 4 : e._x + 4}" y="${6 + e._lv * 15 + 9}" text-anchor="${e._l < e._x ? 'end' : 'start'}" class="lc-ev" fill="${ink}">${esc(e.label)}</text>`;
       else if (mode === 'num') s += `<g><circle cx="${x}" cy="12" r="9" fill="${surface}" stroke="${muted}"/><text x="${x}" y="12" dy=".35em" text-anchor="middle" class="lc-ev" fill="${ink}">${k + 1}</text></g>`;
     });
