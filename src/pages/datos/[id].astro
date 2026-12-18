@@ -33,7 +33,7 @@ const cfg = { annotations: d.annotations, topic: d.topic, plain: d.topic === 'tr
     {d.historical && <p class="warn" role="note"><strong>Serie histórica.</strong> {d.notes ?? 'Dejó de actualizarse: sus datos terminan en ' + fmtDate(d.lastDataDate, d.frequency) + '.'}</p>}
     {st && (
       <dl class="figs" data-live={live ? d.id : undefined} data-live-kind="figs">
-        <div class="fig fig-main" data-fig="last"><dt>Último valor · {fmtDate(st.last[0], st.freq)}</dt><dd><b class="nowrap">{fmtValue(st.last[1], st.series.unit)}</b><small>{st.series.label}{d.monthlyRows ? ' (prom. mensual)' : ''}</small></dd></div>
+        <div class="fig fig-main" data-fig="last"><dt>Último valor · {fmtDate(st.last[0], st.freq)}</dt><dd><b class="nowrap">{fmtValue(st.last[1], st.series.unit)}</b><small>{st.series.label}{d.monthlyRows ? (d.monthlyAggregate === 'last' ? ' (último dato del mes)' : ' (prom. mensual)') : ''}</small></dd></div>
         {figs.map(({ key, f, title, label, tone }) => <div class={`fig tone-${tone}`} data-fig={key}><dt>{title}</dt><dd><b class="delta nowrap"><span aria-hidden="true">{arrow[f.dir]}</span> {f.text}</b><small>{label}</small></dd></div>)}
         <div class="fig" data-fig="max"><dt>Máximo del rango</dt><dd><b class="nowrap">{fmtValue(st.max[1], st.series.unit)}</b><small>{fmtDate(st.max[0], st.freq)}</small></dd></div>
         <div class="fig" data-fig="min"><dt>Mínimo del rango</dt><dd><b class="nowrap">{fmtValue(st.min[1], st.series.unit)}</b><small>{fmtDate(st.min[0], st.freq)}</small></dd></div>

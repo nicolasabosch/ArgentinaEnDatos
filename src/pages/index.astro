@@ -8,7 +8,10 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const all = loadCurrent();
 const get = (id) => all.find((d) => d.id === id);
 const ipc = get('ipc'), ist = stats(ipc), ip = fmtParts(ist.last[1], '%'), idl = fmtDelta(ist.mom);
-const mom = ipc.rows.filter((r) => r[3] != null).at(-1);
+// Variación mensual: la publicada por el INDEC (segunda serie del IPC, no la derivada).
+const MOM_KEY = '145.3_INGNACUAL_DICI_M_38';
+const momIdx = ipc.series.findIndex((s) => s.key === MOM_KEY);
+const mom = momIdx >= 0 ? ipc.rows.filter((r) => r[momIdx + 1] != null).at(-1) : null;
 const bento = [['tipo-cambio', 'l'], ['emae', 'l'], ['desempleo', 's'], ['reservas', 's'], ['saldo-comercial', 's'], ['badlar', 's'], ['haber-minimo', 'l'], ['exportaciones-mensual', 'l']]
   .map(([id, size]) => ({ d: get(id), size })).filter((x) => x.d);
 const latest = latestDataDate(all);
@@ -35,14 +38,14 @@ const cfg = { annotations: ipc.annotations, series: ist.idx, unit: '%', single: 
   </section>
 
   <div class="wrap">
-    <section class="star chart-app" data-page aria-labelledby="star-t" style="--tc: var(--t-precios)" data-id="ipc" data-live="ipc" data-live-kind="star" data-config={JSON.stringify(cfg)}>
+    <section class="star chart-app" data-page aria-labelledby="star-t" style="--tc: var(--t-precios)" data-id="ipc" data-live="ipc" data-live-kind="star" data-mom-key={MOM_KEY} data-config={JSON.stringify(cfg)}>
       <div class="star-info">
         <p class="chip"><Icon topic="precios" size={16} />Precios</p>
         <h2 id="star-t">Inflación interanual</h2>
         <p class="what">Cuánto subieron los precios al consumidor frente al mismo mes del año anterior · <span data-star-date>{fmtDate(ist.last[0], 'monthly')}</span></p>
         <p class="bigval"><span class="num">{ip.num}</span><span class="mag">{ip.tail}</span></p>
         {idl && <p class={`delta tone-${ist.tone(ist.mom)}`}><span aria-hidden="true">{arrow[idl.dir]} {idl.text} vs {ist.prevLabel}</span><span class="sr-only">{idl.dir === 'down' ? 'bajó' : idl.dir === 'up' ? 'subió' : 'sin cambios'} {idl.text.replace('pp', 'puntos porcentuales')} respecto de {ist.prevLabel}</span></p>}
-        {mom && <p class="aside" data-star-mom>Variación mensual en {fmtDate(mom[0], 'monthly')}: <b>{fmtParts(mom[3], '%').num} %</b></p>}
+        {mom && <p class="aside" data-star-mom>Variación mensual (INDEC) en {fmtDate(mom[0], 'monthly')}: <b>{fmtParts(mom[momIdx + 1], '%').num} %</b></p>}
         <a class="btn" href={`${base}/datos/ipc`}>Ver el indicador completo <span aria-hidden="true">→</span></a>
       </div>
       <div class="star-chart">
@@ -78,7 +81,7 @@ const cfg = { annotations: ipc.annotations, series: ist.idx, unit: '%', single: 
 
     <section class="strip" aria-labelledby="que-t">
       <h2 id="que-t">Qué es este sitio</h2>
-      <p>Argentina en Datos junta series oficiales de <a href="https://datos.gob.ar">datos.gob.ar</a> —INDEC, BCRA y otros organismos— y las muestra con gráficos claros. Los indicadores de la API de series de datos.gob.ar (inflación, actividad, dólar, reservas, empleo, recaudación y más) se consultan en vivo al abrir la página; el resto son copias que se actualizan al regenerar el sitio. Cada indicador indica fuente, fecha y licencia (CC BY 4.0).</p>
+      <p>Argentina en Datos junta series oficiales de <a href="https://datos.gob.ar">datos.gob.ar</a> —INDEC, BCRA y otros organismos— y las muestra con gráficos claros. Los indicadores de la API de series de datos.gob.ar (inflación, actividad, pobreza, empleo, resultado fiscal y más) y de la API del BCRA (dólar oficial, reservas y tasa BADLAR) se consultan en vivo al abrir la página; el resto son copias que se actualizan al regenerar el sitio. Cada indicador indica fuente, fecha y licencia (CC BY 4.0).</p>
       <p><a href={`${base}/acerca`}>Más sobre el sitio y cómo se calculan los datos →</a></p>
     </section>
   </div>

@@ -29,18 +29,20 @@ export const topicsWithData = () => TOPICS.filter((t) => byTopic(t.slug).length)
 
 export { defaultSeriesIndex, displayRows, displayFreq, stats } from './stats.js';
 
-// Ficha para consultar en vivo la API de series desde el navegador (sólo datasets "seriesapi" publicados).
+// Ficha para consultar en vivo la API de series o la del BCRA desde el navegador (sólo datasets "seriesapi" o "bcra" publicados).
 // Lleva lo necesario para normalizar igual que el build: ids, series (escala y derivadas), agregado mensual
 // y los campos editoriales que usan las cifras (dirección buena, tipo de variación).
+// Fuentes que se consultan en vivo desde el navegador (ambas permiten CORS).
+const LIVE_SOURCES = ['seriesapi', 'bcra'];
 export function liveSpecs() {
   const pub = new Set(loadDatasets().map((d) => d.id));
-  return Object.fromEntries(catalog.filter((e) => e.source === 'seriesapi' && pub.has(e.id)).map((e) => [e.id, {
-    id: e.id, ids: e.ids, aggregate: e.aggregate, frequency: e.frequency,
+  return Object.fromEntries(catalog.filter((e) => LIVE_SOURCES.includes(e.source) && pub.has(e.id)).map((e) => [e.id, {
+    id: e.id, source: e.source, ids: e.ids, aggregate: e.aggregate, frequency: e.frequency,
     series: e.series.map(({ column, label, unit, scale, derived, default: def }) => ({ column, label, unit, scale, derived, default: def })),
     goodDirection: e.goodDirection ?? 'neutral', changeKind: e.changeKind ?? null,
   }]));
 }
-export const isLive = (d) => d.source === 'seriesapi';
+export const isLive = (d) => LIVE_SOURCES.includes(d.source);
 
 export function latestDataDate(ds = loadCurrent()) { return ds.map((d) => d.lastDataDate).filter(Boolean).sort().at(-1); }
 export { TOPICS, topicBySlug };

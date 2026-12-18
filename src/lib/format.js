@@ -10,6 +10,8 @@ export function fmtDate(iso, freq) {
   const y = iso.slice(0, 4), m = +iso.slice(5, 7), d = +iso.slice(8, 10);
   if (freq === 'annual') return y;
   if (freq === 'quarterly') return `T${Math.floor((m - 1) / 3) + 1} ${y}`;
+  // semestral: la fecha del dato es el mes siguiente al cierre del semestre (ene = 2.º semestre del año anterior, jul = 1.º); otras fechas semestrales (p. ej. EPH puntual) se muestran por mes
+  if (freq === 'semiannual' && (m === 1 || m === 7)) return m <= 6 ? `2S ${+y - 1}` : `1S ${y}`;
   if (freq === 'daily' || freq === 'weekly') return `${d} ${MESES[m - 1]} ${y}`;
   return `${MESES[m - 1]} ${y}`;
 }
@@ -19,6 +21,7 @@ export function fmtPeriodShort(iso, freq) {
   const y = iso.slice(0, 4), m = +iso.slice(5, 7);
   if (freq === 'annual') return y;
   if (freq === 'quarterly') return `T${Math.floor((m - 1) / 3) + 1}`;
+  if (freq === 'semiannual' && (m === 1 || m === 7)) return m <= 6 ? '2S' : '1S';
   return MESES[m - 1];
 }
 

@@ -2,6 +2,9 @@
 // Sin dependencias ni APIs de Node. Reglas: celda vacía => null (nunca 0); variaciones calculadas acá, no por la API.
 
 export const SERIES_API = 'https://apis.datos.gob.ar/series/api/series/';
+// API oficial de estadísticas monetarias del BCRA (CORS abierto). Una variable por consulta.
+export const BCRA_API = 'https://api.bcra.gob.ar/estadisticas/v4.0/monetarias/';
+export const BCRA_LIMIT = 3000;
 
 export function parseCSV(text) {
   const rows = []; let row = [], cell = '', q = false;
@@ -97,6 +100,50 @@ export function timeseriesFields(entry, baseRows, frequencyHint) {
     out.monthlyRows = aggregateMonthly(rows, series.length, out.monthlyAggregate);
   }
   return out;
+}
+
+// ---- Fuente BCRA ----
+
+// URL de una página de una variable del BCRA. `desde`/`hasta` son YYYY-MM-DD; la respuesta viene ordenada de más nuevo a más viejo.
+export function bcraUrl(idVariable, desde, hasta, offset = 0) {
+  return `${BCRA_API}${idVariable}?desde=${desde}&hasta=${hasta}&limit=${BCRA_LIMIT}&offset=${offset}`;
+}
+
+// Lee una página de respuesta del BCRA: { count, offset, detalle:[{fecha, valor}] }. Falla si el formato no es el esperado.
+export function bcraPage(json) {
+  const rs = json?.metadata?.resultset, det = json?.results?.[0]?.detalle;
+  if (!rs || !Array.isArray(det)) throw new Error('respuesta del BCRA con formato inesperado');
+  return { count: rs.count, offset: rs.offset, detalle: det };
+}
+
+// Une las series de varias variables (una lista `detalle` por variable, en el orden de `ids`) en la tabla posicional
+// que espera toBaseRows: [fecha, v1, v2, …] ordenada por fecha, con null donde una variable no tiene dato ese día.
+export function bcraRecords(detallesPorVariable) {
+  const byDate = new Map(), n = detallesPorVariable.length;
+  detallesPorVariable.forEach((det, j) => {
+    for (const { fecha, valor } of det) {
+      const d = isoDate(fecha); if (!d) continue;
+      if (!byDate.has(d)) byDate.set(d, new Array(n).fill(null));
+      byDate.get(d)[j] = valor ?? null;
+    }
+  });
+  return [...byDate].sort((a, b) => (a[0] < b[0] ? -1 : 1)).map(([d, vals]) => [d, ...vals]);
+}
+
+// Descarga todas las páginas de una variable. `getJson(url)` lo aporta quien llama (Node o navegador, con su timeout).
+export async function bcraFetchVariable(getJson, idVariable, desde, hasta) {
+  const all = [];
+  for (let offset = 0; ; offset += BCRA_LIMIT) {
+    const p = bcraPage(await getJson(bcraUrl(idVariable, desde, hasta, offset)));
+    all.push(...p.detalle);
+    if (!p.detalle.length || offset + BCRA_LIMIT >= p.count) break;
+  }
+  return all;
+}
+
+// Tabla posicional completa para una entrada `bcra`: una consulta (paginada) por variable, unidas por fecha.
+export async function bcraTable(getJson, ids, desde, hasta) {
+  return bcraRecords(await Promise.all(ids.map((id) => bcraFetchVariable(getJson, id, desde, hasta))));
 }
 
 // ---- Datos en vivo: sólo el tramo final, encima del snapshot ----

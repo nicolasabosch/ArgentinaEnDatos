@@ -4,7 +4,7 @@
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { parseCSV, toNum, SERIES_API, toBaseRows, timeseriesFields } from '../src/lib/normalize.js';
+import { parseCSV, toNum, SERIES_API, BCRA_API, toBaseRows, timeseriesFields, bcraTable } from '../src/lib/normalize.js';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = resolve(ROOT, 'public/data');
@@ -54,6 +54,12 @@ async function loadTable(entry) {
     } catch (e) { out(`  aviso [${entry.id}]: sin metadata de la API (${e.message})`); }
     return { header, records, meta, positional: true };
   }
+  if (entry.source === 'bcra') {
+    // API oficial del BCRA: historia completa de cada variable (paginada con offset), unida por fecha.
+    const getJson = async (url) => JSON.parse(await getText(url));
+    const records = await bcraTable(getJson, entry.ids, entry.bcraFrom ?? '1990-01-01', new Date().toISOString().slice(0, 10));
+    return { header: null, records, meta: {}, positional: true };
+  }
   throw new Error(`source desconocido: ${entry.source}`);
 }
 
@@ -73,7 +79,7 @@ async function processEntry(entry) {
     sourceOrg: entry.sourceOrg ?? table.meta.apiSource ?? 'Sin dato',
     license: entry.license ?? table.meta.license ?? 'Sin dato',
     datasetPage: entry.datasetPage ?? table.meta.landingPage ?? null,
-    downloadUrl: entry.url ?? (entry.source === 'seriesapi' ? `${SERIES_API}?ids=${entry.ids.join(',')}&format=csv` : null),
+    downloadUrl: entry.url ?? (entry.source === 'seriesapi' ? `${SERIES_API}?ids=${entry.ids.join(',')}&format=csv` : entry.source === 'bcra' ? `${BCRA_API}${entry.ids[0]}` : null),
     fetchedAt: now,
     // fecha de última actualización de la fuente (CKAN metadata_modified); si no hay, la fecha de descarga
     sourceModified: table.meta.sourceModified ?? null, updatedAt: table.meta.sourceModified ?? now, updatedIsFetchDate: !table.meta.sourceModified,

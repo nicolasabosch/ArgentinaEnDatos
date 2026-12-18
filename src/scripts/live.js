@@ -1,8 +1,8 @@
-// Datos en vivo: los indicadores de la API de series (apis.datos.gob.ar, que permite CORS) se consultan desde el navegador.
+// Datos en vivo: los indicadores de la API de series (apis.datos.gob.ar) y de la API del BCRA (api.bcra.gob.ar), ambas con CORS, se consultan desde el navegador.
 // La página ya viene con los números del snapshot (build); acá se pide sólo el tramo final de cada serie,
 // se combina con el snapshot con la misma normalización que el build y se actualizan los elementos [data-live*].
 // Si la API falla, tarda o no trae nada nuevo, queda el snapshot y se indica "copia del …".
-import { mergeLive, liveStartDate, liveUrl } from '../lib/normalize.js';
+import { mergeLive, liveStartDate, liveUrl, bcraTable, BCRA_API, SERIES_API } from '../lib/normalize.js';
 import { stats, cardModel, sparkGeometry, ARROW, srDelta } from '../lib/stats.js';
 import { fmtDate, fmtParts, fmtValue, fmtDelta } from '../lib/format.js';
 
@@ -20,19 +20,35 @@ export function loadSnapshot(id) {
   return snaps.get(id);
 }
 
-async function fetchTail(spec, startDate) {
-  const key = `aed-live:${spec.id}:${startDate}`;
-  try { const c = JSON.parse(sessionStorage.getItem(key)); if (c && Date.now() - c.at < TTL) return c; } catch { /* sin caché */ }
+// Con `aed-api-base` se redirigen ambas APIs a otro host, para probar el camino de falla.
+const redirect = (url, from) => { const o = apiOverride(); return o ? url.replace(from, o) : url; };
+
+async function fetchSeriesTail(spec, startDate) {
   const records = [];
   for (let start = 0; ; start += 1000) { // la API devuelve hasta 1000 filas por llamada
-    let url = liveUrl(spec, startDate, start);
-    const o = apiOverride(); if (o) url = url.replace(/^https:\/\/apis\.datos\.gob\.ar\/series\/api\/series\//, o);
-    const res = await fetch(url, { signal: AbortSignal.timeout(TIMEOUT) });
+    const res = await fetch(redirect(liveUrl(spec, startDate, start), SERIES_API), { signal: AbortSignal.timeout(TIMEOUT) });
     if (!res.ok) throw new Error('HTTP ' + res.status);
     const page = (await res.json()).data ?? [];
     records.push(...page);
     if (page.length < 1000) break;
   }
+  return records;
+}
+
+// BCRA: una consulta por variable (paginada), unidas por fecha en la misma tabla posicional que usa el build.
+function fetchBcraTail(spec, startDate) {
+  const getJson = async (url) => {
+    const res = await fetch(redirect(url, BCRA_API), { signal: AbortSignal.timeout(TIMEOUT) });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    return res.json();
+  };
+  return bcraTable(getJson, spec.ids, startDate, new Date().toISOString().slice(0, 10));
+}
+
+async function fetchTail(spec, startDate) {
+  const key = `aed-live:${spec.id}:${startDate}`;
+  try { const c = JSON.parse(sessionStorage.getItem(key)); if (c && Date.now() - c.at < TTL) return c; } catch { /* sin caché */ }
+  const records = spec.source === 'bcra' ? await fetchBcraTail(spec, startDate) : await fetchSeriesTail(spec, startDate);
   const c = { at: Date.now(), records };
   try { sessionStorage.setItem(key, JSON.stringify(c)); } catch { /* cuota llena: se ignora */ }
   return c;
@@ -99,13 +115,14 @@ function updateStar(el, d) {
   setText(el.querySelector('[data-star-date]'), fmtDate(st.last[0], 'monthly'));
   const dl = fmtDelta(st.mom), dp = el.querySelector('.star-info .delta');
   if (dl && dp) { dp.innerHTML = deltaHTML(dl, st.prevLabel); setTone(dp, st.tone(st.mom)); }
-  const momIdx = d.series.findIndex((s) => s.key.endsWith(':mom')), mom = momIdx >= 0 ? d.rows.filter((r) => r[momIdx + 1] != null).at(-1) : null;
+  // variación mensual publicada por el INDEC (clave indicada en data-mom-key), no una derivada
+  const momKey = el.dataset.momKey, momIdx = d.series.findIndex((s) => s.key === momKey), mom = momIdx >= 0 ? d.rows.filter((r) => r[momIdx + 1] != null).at(-1) : null;
   const aside = el.querySelector('[data-star-mom]');
-  if (aside && mom) aside.innerHTML = `Variación mensual en ${fmtDate(mom[0], 'monthly')}: <b>${fmtParts(mom[momIdx + 1], '%').num} %</b>`;
+  if (aside && mom) aside.innerHTML = `Variación mensual (INDEC) en ${fmtDate(mom[0], 'monthly')}: <b>${fmtParts(mom[momIdx + 1], '%').num} %</b>`;
 }
 
 function statusText(r, d) {
-  if (r.live) return `En vivo · API de series de datos.gob.ar, consultada a las ${hhmm(r.at)}`;
+  if (r.live) return `En vivo · ${specs()[d.id]?.source === 'bcra' ? 'API del BCRA' : 'API de series de datos.gob.ar'}, consultada a las ${hhmm(r.at)}`;
   return `Copia del ${dmy(d.fetchedAt)}${r.error ? ' (no se pudo consultar la API en vivo)' : ''}`;
 }
 

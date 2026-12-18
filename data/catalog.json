@@ -9,10 +9,11 @@
     "title": "Inflación: IPC nacional",
     "category": "Inflación",
     "featured": true,
-    "description": "Índice de Precios al Consumidor, nivel general nacional (base dic 2016 = 100). Las variaciones mensual e interanual se calculan en este sitio a partir del nivel del índice.",
+    "description": "Índice de Precios al Consumidor, nivel general nacional (base dic 2016 = 100). La variación mensual es la publicada por el INDEC; la interanual se calcula en este sitio a partir del índice del INDEC.",
     "sourceOrg": "INDEC",
     "ids": [
-      "148.3_INIVELNAL_DICI_M_26"
+      "148.3_INIVELNAL_DICI_M_26",
+      "145.3_INGNACUAL_DICI_M_38"
     ],
     "series": [
       {
@@ -22,23 +23,24 @@
         "derived": [
           {
             "type": "yoy",
-            "label": "Variación interanual",
+            "label": "Variación interanual (calculada a partir del índice del INDEC)",
             "unit": "%",
             "default": true
-          },
-          {
-            "type": "mom",
-            "label": "Variación mensual",
-            "unit": "%"
           }
         ]
+      },
+      {
+        "column": "145.3_INGNACUAL_DICI_M_38",
+        "label": "Variación mensual (publicada por el INDEC)",
+        "unit": "%",
+        "scale": 100
       }
     ],
     "topic": "precios",
     "shortTitle": "Inflación (IPC)",
     "goodDirection": "down",
-    "whatIs": "Mide cuánto cambian, en promedio, los precios de los bienes y servicios que consumen los hogares de todo el país. Lo publica el INDEC.",
-    "howToRead": "El gráfico muestra la variación interanual: cuánto subieron los precios frente al mismo mes del año anterior. Si baja, los precios siguen subiendo, pero más lento. Podés cambiar a la variación mensual o al nivel del índice.",
+    "whatIs": "Mide cuánto cambian, en promedio, los precios de los bienes y servicios que consumen los hogares de todo el país. Lo publica el INDEC. La variación mensual que se muestra es la publicada por el INDEC; la interanual está calculada a partir del índice del INDEC (el INDEC no publica una serie interanual en su API).",
+    "howToRead": "El gráfico muestra la variación interanual, calculada a partir del índice del INDEC: cuánto subieron los precios frente al mismo mes del año anterior. Si baja, los precios siguen subiendo, pero más lento. Podés cambiar a la variación mensual publicada por el INDEC o al nivel del índice.",
     "annotations": [
       {
         "date": "2002-01-01",
@@ -120,8 +122,8 @@
     ]
   },
   {
-    "source": "seriesapi",
-    "license": "CC BY 4.0",
+    "source": "bcra",
+    "license": "No informada por la fuente (datos públicos del BCRA)",
     "frequency": "auto",
     "chart": "line",
     "kind": "timeseries",
@@ -129,25 +131,31 @@
     "title": "Tipo de cambio oficial (valuación BCRA)",
     "category": "Finanzas y moneda",
     "featured": true,
-    "description": "Tipo de cambio de valuación del BCRA (pesos por dólar). Es la cotización oficial; NO es el dólar blue ni el MEP ni el CCL.",
+    "description": "Tipo de cambio oficial publicado por el BCRA, en pesos por dólar: mayorista de referencia (Comunicación A 3500) y minorista (promedio vendedor). Es la cotización oficial; NO es el dólar blue ni el MEP ni el CCL.",
     "sourceOrg": "BCRA",
     "ids": [
-      "92.2_TIPO_CAMBIION_0_0_21_24"
+      5,
+      4
     ],
     "aggregate": "mean",
     "series": [
       {
-        "column": "92.2_TIPO_CAMBIION_0_0_21_24",
-        "label": "Pesos por USD (oficial)",
+        "column": 5,
+        "label": "Mayorista (Com. A3500)",
         "unit": "pesos por USD",
         "default": true
+      },
+      {
+        "column": 4,
+        "label": "Minorista (promedio vendedor)",
+        "unit": "pesos por USD"
       }
     ],
-    "notes": "Serie diaria. El gráfico muestra el promedio mensual; podés cambiar a la vista diaria.",
+    "notes": "Serie diaria de la API oficial del BCRA. El gráfico muestra el promedio mensual; podés cambiar a la vista diaria. El minorista se publica desde 2010.",
     "topic": "dolar",
     "shortTitle": "Dólar oficial",
     "goodDirection": "neutral",
-    "whatIs": "Cotización oficial del dólar en pesos, según la valuación del BCRA. No es el dólar blue, el MEP ni el CCL.",
+    "whatIs": "Cotización oficial del dólar en pesos que publica el BCRA: el mayorista de referencia (Com. A3500), que es el que se usa en el mercado de cambios entre bancos, y el minorista (promedio de las cotizaciones de venta de los bancos). No es el dólar blue, el MEP ni el CCL.",
     "howToRead": "Un valor más alto significa que hacen falta más pesos para comprar un dólar. El gráfico muestra el promedio de cada mes; podés pasar a la vista diaria.",
     "annotations": [
       {
@@ -170,32 +178,33 @@
         "date": "2025-04-01",
         "label": "Bandas cambiarias"
       }
-    ]
+    ],
+    "datasetPage": "https://www.bcra.gob.ar/apis-banco-central/"
   },
   {
-    "source": "seriesapi",
-    "license": "CC BY 4.0",
+    "source": "bcra",
+    "license": "No informada por la fuente (datos públicos del BCRA)",
     "frequency": "auto",
     "chart": "line",
     "kind": "timeseries",
     "id": "reservas",
     "title": "Reservas internacionales del BCRA",
     "category": "Finanzas y moneda",
-    "description": "Reservas internacionales del Banco Central.",
+    "description": "Reservas internacionales del Banco Central, en millones de dólares (API oficial del BCRA).",
     "sourceOrg": "BCRA",
     "ids": [
-      "174.1_RRVAS_IDOS_0_0_36"
+      1
     ],
     "aggregate": "last",
     "series": [
       {
-        "column": "174.1_RRVAS_IDOS_0_0_36",
+        "column": 1,
         "label": "Reservas internacionales",
         "unit": "millones USD",
         "default": true
       }
     ],
-    "notes": "El último dato publicado es anterior al de otros indicadores; se muestra la fecha del último dato.",
+    "notes": "Serie diaria de la API oficial del BCRA. El gráfico muestra el último dato de cada mes; el BCRA publica con unos días de demora.",
     "topic": "dolar",
     "shortTitle": "Reservas del BCRA",
     "goodDirection": "up",
@@ -222,7 +231,8 @@
         "date": "2025-04-01",
         "label": "Bandas cambiarias"
       }
-    ]
+    ],
+    "datasetPage": "https://www.bcra.gob.ar/apis-banco-central/"
   },
   {
     "source": "seriesapi",
@@ -276,23 +286,23 @@
     ]
   },
   {
-    "source": "seriesapi",
-    "license": "CC BY 4.0",
+    "source": "bcra",
+    "license": "No informada por la fuente (datos públicos del BCRA)",
     "frequency": "auto",
     "chart": "line",
     "kind": "timeseries",
     "id": "badlar",
     "title": "Tasa BADLAR",
     "category": "Finanzas y moneda",
-    "description": "Tasa de interés BADLAR de bancos privados (depósitos a plazo fijo de más de un millón de pesos).",
+    "description": "Tasa de interés BADLAR de bancos privados (depósitos a plazo fijo de más de un millón de pesos), en % nominal anual (API oficial del BCRA).",
     "sourceOrg": "BCRA",
     "ids": [
-      "89.1_TIB_0_0_20"
+      7
     ],
     "aggregate": "mean",
     "series": [
       {
-        "column": "89.1_TIB_0_0_20",
+        "column": 7,
         "label": "BADLAR",
         "unit": "%",
         "default": true
@@ -324,7 +334,9 @@
         "date": "2025-04-01",
         "label": "Bandas cambiarias"
       }
-    ]
+    ],
+    "datasetPage": "https://www.bcra.gob.ar/apis-banco-central/",
+    "notes": "Serie diaria de la API oficial del BCRA, en % nominal anual (TNA). El gráfico muestra el promedio mensual."
   },
   {
     "source": "seriesapi",
@@ -427,6 +439,108 @@
         "label": "Bandas cambiarias"
       }
     ]
+  },
+  {
+    "frequency": "auto",
+    "chart": "line",
+    "kind": "timeseries",
+    "annotations": [
+      {
+        "date": "2002-01-01",
+        "label": "Fin de la convertibilidad"
+      },
+      {
+        "date": "2018-05-01",
+        "label": "Crisis cambiaria"
+      },
+      {
+        "date": "2020-03-01",
+        "label": "Pandemia (ASPO)"
+      },
+      {
+        "date": "2023-12-01",
+        "label": "Devaluación oficial"
+      },
+      {
+        "date": "2025-04-01",
+        "label": "Bandas cambiarias"
+      }
+    ],
+    "id": "resultado-primario",
+    "title": "Resultado primario del sector público nacional",
+    "category": "Sector público",
+    "description": "Resultado primario del sector público nacional no financiero (base caja), mensual, en millones de pesos corrientes. Positivo = superávit.",
+    "source": "seriesapi",
+    "license": "CC BY 4.0",
+    "sourceOrg": "Secretaría de Hacienda",
+    "ids": [
+      "452.3_RESULTADO_RIO_0_M_18_54"
+    ],
+    "series": [
+      {
+        "column": "452.3_RESULTADO_RIO_0_M_18_54",
+        "label": "Resultado primario",
+        "unit": "millones de pesos",
+        "default": true
+      }
+    ],
+    "topic": "estado",
+    "shortTitle": "Resultado primario",
+    "goodDirection": "up",
+    "changeKind": "abs",
+    "whatIs": "Diferencia entre los ingresos y los gastos del sector público nacional no financiero, sin contar los intereses de la deuda. Lo publica la Secretaría de Hacienda en el Informe Mensual de Ingresos y Gastos (base caja).",
+    "howToRead": "Un valor positivo es superávit y uno negativo, déficit. Es un dato mensual en pesos corrientes y tiene estacionalidad (por ejemplo, por el pago del aguinaldo), así que conviene mirar la tendencia y no sólo el último mes. El cambio que se muestra es la diferencia en pesos respecto del mes anterior."
+  },
+  {
+    "frequency": "auto",
+    "chart": "line",
+    "kind": "timeseries",
+    "annotations": [
+      {
+        "date": "2002-01-01",
+        "label": "Fin de la convertibilidad"
+      },
+      {
+        "date": "2018-05-01",
+        "label": "Crisis cambiaria"
+      },
+      {
+        "date": "2020-03-01",
+        "label": "Pandemia (ASPO)"
+      },
+      {
+        "date": "2023-12-01",
+        "label": "Devaluación oficial"
+      },
+      {
+        "date": "2025-04-01",
+        "label": "Bandas cambiarias"
+      }
+    ],
+    "id": "resultado-financiero",
+    "title": "Resultado financiero del sector público nacional",
+    "category": "Sector público",
+    "description": "Resultado financiero del sector público nacional no financiero (base caja), mensual, en millones de pesos corrientes. Positivo = superávit.",
+    "source": "seriesapi",
+    "license": "CC BY 4.0",
+    "sourceOrg": "Secretaría de Hacienda",
+    "ids": [
+      "452.3_RESULTADO_ERO_0_M_20_25"
+    ],
+    "series": [
+      {
+        "column": "452.3_RESULTADO_ERO_0_M_20_25",
+        "label": "Resultado financiero",
+        "unit": "millones de pesos",
+        "default": true
+      }
+    ],
+    "topic": "estado",
+    "shortTitle": "Resultado financiero",
+    "goodDirection": "up",
+    "changeKind": "abs",
+    "whatIs": "Es el resultado primario menos los intereses de la deuda: lo que le queda al sector público nacional no financiero después de pagar todos sus gastos, incluidos los intereses. Lo publica la Secretaría de Hacienda en el Informe Mensual de Ingresos y Gastos (base caja).",
+    "howToRead": "Un valor positivo es superávit y uno negativo, déficit. Es un dato mensual en pesos corrientes y tiene estacionalidad (por ejemplo, por el pago del aguinaldo), así que conviene mirar la tendencia y no sólo el último mes. El cambio que se muestra es la diferencia en pesos respecto del mes anterior."
   },
   {
     "source": "seriesapi",
@@ -963,6 +1077,88 @@
         "label": "Bandas cambiarias"
       }
     ]
+  },
+  {
+    "frequency": "auto",
+    "chart": "line",
+    "kind": "timeseries",
+    "annotations": [
+      {
+        "date": "2002-01-01",
+        "label": "Fin de la convertibilidad"
+      },
+      {
+        "date": "2018-05-01",
+        "label": "Crisis cambiaria"
+      },
+      {
+        "date": "2020-03-01",
+        "label": "Pandemia (ASPO)"
+      },
+      {
+        "date": "2023-12-01",
+        "label": "Devaluación oficial"
+      },
+      {
+        "date": "2025-04-01",
+        "label": "Bandas cambiarias"
+      }
+    ],
+    "id": "pobreza",
+    "title": "Pobreza: personas bajo la línea de pobreza (total nacional urbano)",
+    "category": "Pobreza",
+    "description": "Porcentaje de personas con ingresos por debajo de la línea de pobreza, total de aglomerados urbanos relevados por la EPH continua del INDEC. Semestral, desde 2003.",
+    "source": "seriesapi",
+    "license": "CC BY 4.0",
+    "sourceOrg": "INDEC",
+    "ids": [
+      "64.2_POBLACION_NUA_0_0_34_74"
+    ],
+    "series": [
+      {
+        "column": "64.2_POBLACION_NUA_0_0_34_74",
+        "label": "Personas bajo la línea de pobreza",
+        "unit": "%",
+        "scale": 100,
+        "default": true
+      }
+    ],
+    "notes": "Dato semestral de la EPH continua. Cada punto corresponde al semestre que termina el mes anterior a la fecha (p. ej. «1S 2026» = primer semestre de 2026).",
+    "topic": "trabajo",
+    "shortTitle": "Pobreza",
+    "goodDirection": "down",
+    "whatIs": "Porcentaje de personas cuyos ingresos no alcanzan para comprar la canasta básica total (la línea de pobreza). Lo mide el INDEC dos veces por año con la Encuesta Permanente de Hogares (EPH) en los 31 aglomerados urbanos del país.",
+    "howToRead": "Cada punto es un semestre. Un valor más bajo es mejor. Es un porcentaje de personas, no de hogares; el de hogares es menor. Conviene mirar la tendencia de varios semestres y no sólo el último dato."
+  },
+  {
+    "frequency": "auto",
+    "chart": "line",
+    "kind": "timeseries",
+    "annotations": [],
+    "id": "indigencia",
+    "title": "Indigencia: personas bajo la línea de indigencia (total 31 aglomerados urbanos)",
+    "category": "Pobreza",
+    "description": "Porcentaje de personas con ingresos por debajo de la línea de indigencia (canasta básica alimentaria), total de 31 aglomerados urbanos. Carga manual de dos semestres del informe técnico del INDEC.",
+    "source": "manual",
+    "file": "data/manual/indigencia.csv",
+    "dateColumn": "fecha",
+    "sourceOrg": "INDEC",
+    "license": "Creative Commons, con atribución de la fuente (según el informe del INDEC)",
+    "datasetPage": "https://www.indec.gob.ar/uploads/informesdeprensa/eph_pobreza_09_2670733F4C4D.pdf",
+    "series": [
+      {
+        "column": "indigencia_personas_pct",
+        "label": "Personas bajo la línea de indigencia",
+        "unit": "%",
+        "default": true
+      }
+    ],
+    "notes": "Carga manual: el INDEC no ofrece en su API de series una serie de indigencia vigente. Se cargaron los dos últimos semestres del informe «Incidencia de la pobreza y la indigencia en 31 aglomerados urbanos. Primer semestre de 2026» (septiembre de 2026): 2.º semestre de 2025 y 1.er semestre de 2026 (este último provisorio). Las fechas siguen la convención de la serie de pobreza.",
+    "topic": "trabajo",
+    "shortTitle": "Indigencia",
+    "goodDirection": "down",
+    "whatIs": "Porcentaje de personas cuyos ingresos no alcanzan para comprar la canasta básica alimentaria (la línea de indigencia). Lo mide el INDEC con la Encuesta Permanente de Hogares (EPH) en 31 aglomerados urbanos.",
+    "howToRead": "Cada punto es un semestre y un valor más bajo es mejor. Por ahora sólo se muestran los dos últimos semestres del informe del INDEC, cargados a mano: no alcanza para ver una tendencia."
   },
   {
     "source": "datosgobar",

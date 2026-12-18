@@ -50,7 +50,7 @@ export function cardModel(d, st = stats(d)) {
   const win = st.points.slice(-(d.frequency === 'annual' ? 20 : 60));
   return {
     p, dl, tone: st.tone(st.mom), prevLabel: st.prevLabel,
-    what: `${st.series.label}${d.monthlyRows ? ' · prom. mensual' : ''}`,
+    what: `${st.series.label}${d.monthlyRows ? (d.monthlyAggregate === 'last' ? ' · último dato del mes' : ' · prom. mensual') : ''}`,
     values: win.map((r) => r[1]),
     range: `${win[0][0].slice(0, 4)} – ${win.at(-1)[0].slice(0, 4)}`,
     lastLabel: fmtDate(st.last[0], st.freq),

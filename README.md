@@ -1,6 +1,6 @@
 # ArgentinaEnDatos
 
-Sitio en español (Astro, estático) que muestra datos abiertos del gobierno argentino (datos.gob.ar) y datos cargados a mano. `scripts/fetch-data.mjs` descarga, normaliza y guarda snapshots en `public/data/<id>.json`. Además, los indicadores de la **API de series** (`source: "seriesapi"`) se **consultan en vivo desde el navegador** (ver «Datos en vivo»); el resto (CSV de CKAN y manuales) se muestran desde el snapshot.
+Sitio en español (Astro, estático) que muestra datos abiertos del gobierno argentino (datos.gob.ar) y datos cargados a mano. `scripts/fetch-data.mjs` descarga, normaliza y guarda snapshots en `public/data/<id>.json`. Además, los indicadores de la **API de series** (`source: "seriesapi"`) y de la **API oficial del BCRA** (`source: "bcra"`) se **consultan en vivo desde el navegador** (ver «Datos en vivo»); el resto (CSV de CKAN y manuales) se muestran desde el snapshot.
 
 ## Cómo correrlo
 
@@ -32,11 +32,11 @@ Agregá una entrada a `data/catalog.json` y corré `npm run fetch-data`. Campos:
 |---|---|
 | `id`, `title`, `description`, `category` | Identificador (URL: `/datos/<id>`), textos en español, tema del catálogo. |
 | `kind` | `timeseries` o `categorical`. |
-| `source` | `datosgobar` (CSV de CKAN, usa `url`), `seriesapi` (API de series, usa `ids`) o `manual` (usa `file`). |
+| `source` | `datosgobar` (CSV de CKAN, usa `url`), `seriesapi` (API de series, usa `ids`), `bcra` (API de estadísticas monetarias del BCRA, usa `ids` numéricos de variable) o `manual` (usa `file`). |
 | `datasetPage`, `sourceOrg`, `license` | Atribución. Para `datosgobar`, `datasetPage` debe terminar en el *name* del paquete CKAN: de ahí se toma `metadata_modified`. |
 | `dateColumn` | Columna de fecha (por defecto `indice_tiempo`). |
 | `series[]` | `{ column, label, unit, scale?, default?, derived? }`. `scale: 100` convierte fracciones a %. `derived: [{type:"yoy"\|"mom", label, unit, default}]` calcula variaciones interanual/mensual en el normalizador. |
-| `ids` | Sólo `seriesapi`: IDs de serie; `series[].column` debe ser uno de esos IDs. |
+| `ids` | Sólo `seriesapi` y `bcra`: IDs de serie (o de variable del BCRA); `series[].column` debe ser uno de esos IDs (mismo tipo: número en `bcra`). |
 | `aggregate` | Para series diarias: `mean` (defecto) o `last`, usado para la vista mensual. |
 | `labelColumn`, `valueColumn`, `valueLabel`, `unit` | Sólo `categorical`. |
 | `chart` | `line` o `bar`. |
@@ -62,12 +62,12 @@ Para encontrar URLs de CSV: `https://datos.gob.ar/api/3/action/package_show?id=<
 
 ## Datos en vivo
 
-- **Qué se consulta en vivo:** los 12 indicadores con `source: "seriesapi"` (IPC, EMAE, tipo de cambio, reservas, base monetaria, BADLAR, desempleo, recaudación, haber mínimo, saldo comercial, importaciones, PIB trimestral). `apis.datos.gob.ar` responde con `Access-Control-Allow-Origin: *`.
-- **Qué no:** los CSV de CKAN (`infra.datos.gob.ar`) y la API de CKAN no envían cabeceras CORS, así que exportaciones, empleo por aglomerado, PIB en USD, expectativas de inflación y las series históricas sólo se actualizan al correr `npm run fetch-data`. Los manuales, también.
-- **Cómo funciona:** la página llega con los números del snapshot (build). En el navegador, `live.js` pide a la API **sólo el tramo final** de cada serie (desde el último dato del snapshot menos 24 meses, o 90 días en series diarias, para tomar revisiones), con `format=json&limit=1000&start_date=…` y sin transformaciones de la API. Ese tramo reemplaza las filas del snapshot desde su primera fecha y se recalculan variaciones y vista mensual con el mismo normalizador del build (`src/lib/normalize.js`). Después se actualizan tarjetas, cifras, «Último dato», gráfico y descargas.
-- **Una consulta por indicador y por página**, con caché de 15 minutos por pestaña (`sessionStorage`).
+- **Qué se consulta en vivo:** los indicadores con `source: "seriesapi"` (IPC, EMAE, base monetaria, desempleo, recaudación, resultado primario y financiero, haber mínimo, saldo comercial, importaciones, PIB trimestral y pobreza) y con `source: "bcra"` (tipo de cambio oficial mayorista y minorista, reservas y BADLAR, de la API oficial del BCRA, `api.bcra.gob.ar/estadisticas/v4.0/monetarias/{idVariable}`). Ambas APIs responden con `Access-Control-Allow-Origin: *`.
+- **Qué no:** los CSV de CKAN (`infra.datos.gob.ar`) y la API de CKAN no envían cabeceras CORS, así que exportaciones, empleo por aglomerado, PIB en USD, expectativas de inflación y las series históricas sólo se actualizan al correr `npm run fetch-data`. Los manuales (p. ej. indigencia), también.
+- **Cómo funciona:** la página llega con los números del snapshot (build). En el navegador, `live.js` pide a la API **sólo el tramo final** de cada serie (desde el último dato del snapshot menos 24 meses, o 90 días en series diarias, para tomar revisiones), con `format=json&limit=1000&start_date=…` y sin transformaciones de la API (BCRA: una consulta por variable con `desde`/`hasta`/`limit=3000`/`offset`, unidas por fecha en `bcraTable`). Ese tramo reemplaza las filas del snapshot desde su primera fecha y se recalculan variaciones y vista mensual con el mismo normalizador del build (`src/lib/normalize.js`). Después se actualizan tarjetas, cifras, «Último dato», gráfico y descargas.
+- **Una consulta por indicador (por variable, en el BCRA) y por página**, con caché de 15 minutos por pestaña (`sessionStorage`).
 - **Si la API falla** (timeout de 8 s, error HTTP o sin datos nuevos), queda el snapshot y la página dice «Copia del dd/mm/aaaa (no se pudo consultar la API en vivo)».
-- **Para probar el caso de falla:** en la consola del navegador, `localStorage.setItem('aed-api-base', 'https://host-inexistente.invalid/')` y recargar; para volver, `localStorage.removeItem('aed-api-base')`.
+- **Para probar el caso de falla:** en la consola del navegador, `localStorage.setItem('aed-api-base', 'https://host-inexistente.invalid/')` y recargar (redirige tanto la API de series como la del BCRA); para volver, `localStorage.removeItem('aed-api-base')`.
 - Elementos que se actualizan: los marcados con `data-live="<id>"` y `data-live-kind` (`card`, `figs`, `star`, `last`, `row`, `status`) y `data-live-asof` («Último dato publicado»).
 
 ## Cómo actualizar los datos
@@ -79,14 +79,15 @@ Volvé a correr `npm run fetch-data` y hacé commit de `public/data/`. Es necesa
 - Celdas vacías o no numéricas → `null` (nunca `0`); se muestran como «sin dato».
 - Lectura y escritura en UTF-8 explícito (se descarta el BOM de entrada).
 - La frecuencia se infiere por la mediana de diferencias entre fechas, no por el nombre del recurso (ej.: el recurso 51.3 se llama «trimestrales» pero es mensual).
-- Variaciones del IPC (mensual e interanual) calculadas acá a partir del nivel; no se usan las transformaciones de la API.
+- IPC: la variación **mensual** es la publicada por el INDEC (`145.3_INGNACUAL_DICI_M_38`, fracción con `scale: 100`); la **interanual** se calcula acá a partir del índice del INDEC (`148.3_INIVELNAL_DICI_M_26`), porque el INDEC no expone una serie interanual en la API. No se usan las transformaciones de la API.
+- Semestres: la fecha del dato es el mes siguiente al cierre del semestre (`YYYY-01-01` = 2.º semestre del año anterior, `YYYY-07-01` = 1.º semestre), como en la API de series de pobreza; se muestran como «2S 2025» / «1S 2026».
 - Series diarias: se guardan diarias y además un agregado mensual (vista por defecto).
 - Se recortan filas iniciales/finales donde todas las series elegidas son nulas.
 - La API de series se pagina de a 1000 filas (en el script y en la consulta en vivo).
 
 ## Atribución
 
-Cada página de dataset muestra organismo fuente, enlace al dataset, licencia, fecha de última actualización (`metadata_modified` de CKAN; para la API de series y los datos manuales, la fecha de descarga, y se aclara en pantalla) y fecha del último dato. La licencia declarada de los datasets de datos.gob.ar es CC BY 4.0.
+Cada página de dataset muestra organismo fuente, enlace al dataset, licencia, fecha de última actualización (`metadata_modified` de CKAN; para la API de series, la del BCRA y los datos manuales, la fecha de descarga, y se aclara en pantalla) y fecha del último dato. La licencia declarada de los datasets de datos.gob.ar es CC BY 4.0.
 
 ## Observaciones sobre los datos (al 2026-12-18)
 
@@ -94,10 +95,14 @@ Cada página de dataset muestra organismo fuente, enlace al dataset, licencia, f
 - `pobreza-gba`: la serie termina en 2003 (EPH puntual, discontinuada); no es un indicador vigente.
 - `indice-salarios`: el CSV mensual de base 2012 termina en 2016-12; para las columnas de sector no registrado, que terminan antes, hay huecos. No es un indicador vigente. Se usan las columnas «mod_decreto».
 - `pib-usd`: el recurso 9.1 corresponde a «PIB a precios corrientes, valores anuales, base 2004» e incluye `pib_dolares_precios_corrientes` y `pib_per_capita_dolares_corrientes`; se usaron esas dos.
-- `expectativas-inflacion` termina en 2026-01; `reservas` en 2026-04; `base-monetaria` en 2026-05 (se muestra la fecha del último dato, no la de hoy).
+- `expectativas-inflacion` termina en 2026-01 y `base-monetaria` en 2026-05 (se muestra la fecha del último dato, no la de hoy). `reservas`, `tipo-cambio` y `badlar` vienen de la API del BCRA y llegan hasta diciembre de 2026.
+- `indigencia` es una carga manual de dos semestres (2S 2025: 6,3 %; 1S 2026: 7,5 %, provisorio) del informe técnico del INDEC de septiembre de 2026; el INDEC no tiene una serie de indigencia vigente en su API de series.
+- `pobreza` (`64.2_POBLACION_NUA_0_0_34_74`) es la EPH continua, total de 31 aglomerados urbanos, semestral desde 2003.
+- `resultado-primario` y `resultado-financiero` (Secretaría de Hacienda, IMIG, base caja) terminan en 2026-09.
+- La licencia de la API del BCRA no figura en la fuente; se muestra «No informada por la fuente».
 - Las unidades de `exportaciones-*` («millones USD») y de `base-monetaria` («millones de pesos», según metadata de la API) provienen del catálogo/metadata; para exportaciones no se verificó la unidad contra el diccionario de la fuente.
-- El tipo de cambio es el de valuación oficial del BCRA, no dólar blue/MEP/CCL.
-- Fuera de alcance (ver `PLAN.md`): dólar blue/MEP, Merval, riesgo país, canasta básica, pobreza nacional, resultado fiscal y deuda.
+- El tipo de cambio es el oficial publicado por el BCRA (mayorista de referencia A3500 y minorista promedio vendedor), no dólar blue/MEP/CCL. El minorista empieza en 2010; el mayorista, en 2002.
+- Fuera de alcance (ver `PLAN.md`): dólar blue/MEP, Merval, riesgo país, canasta básica y deuda.
 
 ## Pendiente / no verificado
 
