@@ -1,0 +1,69 @@
+---
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import { loadDatasets, stats, TOPICS, topicBySlug } from '../../lib/store.js';
+import { fmtDate, fmtParts, FREQ_LABEL } from '../../lib/format.js';
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const all = loadDatasets().map((d) => ({ d, st: stats(d) }));
+const current = all.filter(({ d }) => !d.historical), hist = all.filter(({ d }) => d.historical);
+const row = ({ d, st }) => { const t = topicBySlug[d.topic], p = st ? fmtParts(st.last[1], st.series.unit) : null; return { d, st, t, p }; };
+---
+<Base title="Todos los datos" description="Todos los indicadores del sitio: filtrá por tema o buscá por nombre." active="datos">
+  <section class="page-head">
+    <div class="wrap">
+      <nav class="crumbs" aria-label="Migas de pan"><ol><li><a href={`${base}/`}>Inicio</a></li><li aria-current="page">Todos los datos</li></ol></nav>
+      <h1>Todos los datos</h1>
+      <p class="lede">Filtrá por tema o buscá por nombre. Cada indicador tiene su gráfico, la explicación y la fuente.</p>
+    </div>
+  </section>
+  <div class="wrap">
+    <div class="filters" role="search">
+      <label class="search"><span class="sr-only">Buscar indicadores</span>
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="q" type="search" placeholder="Buscar: inflación, dólar, empleo…" autocomplete="off" /></label>
+      <div class="chips" role="group" aria-label="Filtrar por tema">
+        <button type="button" class="chip-btn" data-topic="" aria-pressed="true">Todos</button>
+        {TOPICS.map((t) => <button type="button" class="chip-btn" data-topic={t.slug} aria-pressed="false" style={`--tc: var(--t-${t.slug})`}><Icon topic={t.slug} size={15} />{t.name}</button>)}
+      </div>
+    </div>
+    <p id="count" class="status" role="status" aria-live="polite">{current.length} indicadores</p>
+    <ul class="dlist" id="list">
+      {current.map(row).map(({ d, t, p, st }) => (
+        <li class="drow" data-topic={d.topic} data-text={`${d.title} ${d.shortTitle} ${t.name} ${d.sourceOrg}`.toLowerCase()} style={`--tc: var(--t-${d.topic})`}>
+          <span class="ico"><Icon topic={d.topic} size={18} /></span>
+          <div class="dmain"><h3><a class="stretch" href={`${base}/datos/${d.id}`}>{d.title}</a></h3>
+            <p class="dmeta"><span class="tag">{t.name}</span> {FREQ_LABEL[d.frequency]} · {d.sourceOrg}</p></div>
+          <div class="dval">{p && <b class="nowrap">{p.pre}{p.num}{p.mag}{p.tail}</b>}<small>{fmtDate(d.lastDataDate, d.frequency)}</small></div>
+        </li>
+      ))}
+    </ul>
+    <p id="empty" class="empty" hidden>No hay indicadores que coincidan. Probá con otra palabra o quitá el filtro de tema.</p>
+
+    <section class="block hist" aria-labelledby="hist-t">
+      <h2 id="hist-t">Series históricas</h2>
+      <p class="warn" role="note"><strong>Aviso:</strong> estas series dejaron de actualizarse y sus datos terminan hace años. Sirven para ver el pasado, no la situación actual.</p>
+      <ul class="dlist">
+        {hist.map(row).map(({ d, t, p, st }) => (
+          <li class="drow" style={`--tc: var(--t-${d.topic})`}>
+            <span class="ico"><Icon topic={d.topic} size={18} /></span>
+            <div class="dmain"><h3><a class="stretch" href={`${base}/datos/${d.id}`}>{d.title}</a></h3>
+              <p class="dmeta"><span class="tag">{t.name}</span> {FREQ_LABEL[d.frequency]} · {d.sourceOrg}</p></div>
+            <div class="dval"><small>Hasta {fmtDate(d.lastDataDate, d.frequency)}</small></div>
+          </li>
+        ))}
+      </ul>
+    </section>
+  </div>
+  <script>
+    const q = document.getElementById('q'), list = document.getElementById('list'), count = document.getElementById('count'), empty = document.getElementById('empty');
+    const btns = [...document.querySelectorAll('.chip-btn')]; let topic = '';
+    const norm = (s) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    function apply() {
+      const t = norm(q.value.trim()); let n = 0;
+      for (const li of list.children) { const ok = (!topic || li.dataset.topic === topic) && (!t || norm(li.dataset.text).includes(t)); li.hidden = !ok; if (ok) n++; }
+      count.textContent = `${n} ${n === 1 ? 'indicador' : 'indicadores'}`; empty.hidden = n > 0;
+    }
+    q.addEventListener('input', apply);
+    btns.forEach((b) => b.addEventListener('click', () => { topic = b.dataset.topic; btns.forEach((x) => x.setAttribute('aria-pressed', String(x === b))); apply(); }));
+  </script>
+</Base>

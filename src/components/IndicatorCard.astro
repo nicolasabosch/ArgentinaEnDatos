@@ -1,0 +1,28 @@
+---
+import Icon from './Icon.astro';
+import Sparkline from './Sparkline.astro';
+import { stats } from '../lib/store.js';
+import { fmtParts, fmtDelta, fmtDate } from '../lib/format.js';
+const { d, size = 's', st = stats(d) } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const p = fmtParts(st.last[1], st.series.unit);
+const dl = fmtDelta(st.mom), tone = st.tone(st.mom);
+const arrow = { up: '▲', down: '▼', flat: '■' };
+const verb = { up: 'subió', down: 'bajó', flat: 'sin cambios' };
+const win = st.points.slice(-(d.frequency === 'annual' ? 20 : 60));
+const range = `${win[0][0].slice(0, 4)} – ${win.at(-1)[0].slice(0, 4)}`;
+---
+<article class={`card card-${size} tone-${tone}`} style={`--tc: var(--t-${d.topic})`}>
+  <header class="card-h">
+    <span class="ico"><Icon topic={d.topic} size={18} /></span>
+    <h3><a class="stretch" href={`${base}/datos/${d.id}`}>{d.shortTitle}</a></h3>
+  </header>
+  <p class="val"><span class="pre">{p.pre}</span><span class="num">{p.num}</span><span class="mag">{p.mag}{p.tail}</span></p>
+  <p class="what">{st.series.label}{d.monthlyRows ? ' · prom. mensual' : ''}</p>
+  {dl && (
+    <p class="delta"><span aria-hidden="true">{arrow[dl.dir]} {dl.text} vs {st.prevLabel}</span>
+      <span class="sr-only">{verb[dl.dir]}{dl.dir !== 'flat' ? ` ${dl.text.replace('pp', 'puntos porcentuales')}` : ''} respecto de {st.prevLabel}</span></p>
+  )}
+  <Sparkline values={win.map((r) => r[1])} big={size !== 's'} />
+  <footer class="card-f"><span>{range}</span><span>{fmtDate(st.last[0], st.freq)}</span></footer>
+</article>

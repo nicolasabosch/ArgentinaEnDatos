@@ -1,0 +1,12 @@
+---
+// Wordmark + marca: barras de gráfico ascendentes en celeste y un sol (rayos) dorado.
+const { class: cls = '' } = Astro.props;
+const rays = Array.from({ length: 8 }, (_, i) => { const a = (i * Math.PI) / 4, c = Math.cos(a), s = Math.sin(a); return [11 + c * 7, 11 + s * 7, 11 + c * 9.6, 11 + s * 9.6].map((n) => n.toFixed(2)); });
+---
+<svg class={`logo-mark ${cls}`} viewBox="0 0 40 40" width="34" height="34" aria-hidden="true" focusable="false">
+  <rect x="6" y="24" width="7.5" height="12" rx="2" fill="var(--logo-1)" />
+  <rect x="16.2" y="17" width="7.5" height="19" rx="2" fill="var(--logo-2)" />
+  <rect x="26.5" y="8" width="7.5" height="28" rx="2" fill="var(--logo-3)" />
+  <circle cx="11" cy="11" r="4" fill="var(--sun)" />
+  {rays.map(([x1, y1, x2, y2]) => <line x1={x1} y1={y1} x2={x2} y2={y2} stroke="var(--sun)" stroke-width="1.7" stroke-linecap="round" />)}
+</svg>

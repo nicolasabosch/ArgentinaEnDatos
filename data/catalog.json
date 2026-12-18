@@ -33,6 +33,33 @@
           }
         ]
       }
+    ],
+    "topic": "precios",
+    "shortTitle": "Inflación (IPC)",
+    "goodDirection": "down",
+    "whatIs": "Mide cuánto cambian, en promedio, los precios de los bienes y servicios que consumen los hogares de todo el país. Lo publica el INDEC.",
+    "howToRead": "El gráfico muestra la variación interanual: cuánto subieron los precios frente al mismo mes del año anterior. Si baja, los precios siguen subiendo, pero más lento. Podés cambiar a la variación mensual o al nivel del índice.",
+    "annotations": [
+      {
+        "date": "2002-01-01",
+        "label": "Fin de la convertibilidad"
+      },
+      {
+        "date": "2018-05-01",
+        "label": "Crisis cambiaria"
+      },
+      {
+        "date": "2020-03-01",
+        "label": "Pandemia (ASPO)"
+      },
+      {
+        "date": "2023-12-01",
+        "label": "Devaluación oficial"
+      },
+      {
+        "date": "2025-04-01",
+        "label": "Nuevo régimen cambiario (bandas)"
+      }
     ]
   },
   {
@@ -63,6 +90,33 @@
         "unit": "índice 2004=100",
         "default": true
       }
+    ],
+    "topic": "actividad",
+    "shortTitle": "Actividad (EMAE)",
+    "goodDirection": "up",
+    "whatIs": "Estima mes a mes cuánto produce la economía. Lo publica el INDEC y se usa como adelanto del PIB.",
+    "howToRead": "Un valor más alto indica más actividad. La serie desestacionalizada quita los efectos típicos de cada época del año y sirve para comparar un mes con el anterior.",
+    "annotations": [
+      {
+        "date": "2002-01-01",
+        "label": "Fin de la convertibilidad"
+      },
+      {
+        "date": "2018-05-01",
+        "label": "Crisis cambiaria"
+      },
+      {
+        "date": "2020-03-01",
+        "label": "Pandemia (ASPO)"
+      },
+      {
+        "date": "2023-12-01",
+        "label": "Devaluación oficial"
+      },
+      {
+        "date": "2025-04-01",
+        "label": "Nuevo régimen cambiario (bandas)"
+      }
     ]
   },
   {
@@ -89,7 +143,34 @@
         "default": true
       }
     ],
-    "notes": "Serie diaria. El gráfico muestra el promedio mensual; podés cambiar a la vista diaria."
+    "notes": "Serie diaria. El gráfico muestra el promedio mensual; podés cambiar a la vista diaria.",
+    "topic": "dolar",
+    "shortTitle": "Dólar oficial",
+    "goodDirection": "neutral",
+    "whatIs": "Cotización oficial del dólar en pesos, según la valuación del BCRA. No es el dólar blue, el MEP ni el CCL.",
+    "howToRead": "Un valor más alto significa que hacen falta más pesos para comprar un dólar. El gráfico muestra el promedio de cada mes; podés pasar a la vista diaria.",
+    "annotations": [
+      {
+        "date": "2002-01-01",
+        "label": "Fin de la convertibilidad"
+      },
+      {
+        "date": "2018-05-01",
+        "label": "Crisis cambiaria"
+      },
+      {
+        "date": "2020-03-01",
+        "label": "Pandemia (ASPO)"
+      },
+      {
+        "date": "2023-12-01",
+        "label": "Devaluación oficial"
+      },
+      {
+        "date": "2025-04-01",
+        "label": "Nuevo régimen cambiario (bandas)"
+      }
+    ]
   },
   {
     "source": "seriesapi",
@@ -114,7 +195,34 @@
         "default": true
       }
     ],
-    "notes": "El último dato publicado es anterior al de otros indicadores; se muestra la fecha del último dato."
+    "notes": "El último dato publicado es anterior al de otros indicadores; se muestra la fecha del último dato.",
+    "topic": "dolar",
+    "shortTitle": "Reservas del BCRA",
+    "goodDirection": "up",
+    "whatIs": "Activos en moneda extranjera que tiene el Banco Central, expresados en millones de dólares.",
+    "howToRead": "Se muestra el último dato de cada mes.",
+    "annotations": [
+      {
+        "date": "2002-01-01",
+        "label": "Fin de la convertibilidad"
+      },
+      {
+        "date": "2018-05-01",
+        "label": "Crisis cambiaria"
+      },
+      {
+        "date": "2020-03-01",
+        "label": "Pandemia (ASPO)"
+      },
+      {
+        "date": "2023-12-01",
+        "label": "Devaluación oficial"
+      },
+      {
+        "date": "2025-04-01",
+        "label": "Nuevo régimen cambiario (bandas)"
+      }
+    ]
   },
   {
     "source": "seriesapi",
@@ -137,6 +245,33 @@
         "label": "Saldo de la base monetaria",
         "unit": "millones de pesos",
         "default": true
+      }
+    ],
+    "topic": "dolar",
+    "shortTitle": "Base monetaria",
+    "goodDirection": "neutral",
+    "whatIs": "Suma de los billetes y monedas en circulación y los depósitos de los bancos en el BCRA.",
+    "howToRead": "Está en pesos corrientes, así que tiende a crecer con los precios. Conviene mirar la tendencia más que el nivel.",
+    "annotations": [
+      {
+        "date": "2002-01-01",
+        "label": "Fin de la convertibilidad"
+      },
+      {
+        "date": "2018-05-01",
+        "label": "Crisis cambiaria"
+      },
+      {
+        "date": "2020-03-01",
+        "label": "Pandemia (ASPO)"
+      },
+      {
+        "date": "2023-12-01",
+        "label": "Devaluación oficial"
+      },
+      {
+        "date": "2025-04-01",
+        "label": "Nuevo régimen cambiario (bandas)"
       }
     ]
   },
@@ -161,6 +296,33 @@
         "label": "BADLAR",
         "unit": "%",
         "default": true
+      }
+    ],
+    "topic": "dolar",
+    "shortTitle": "Tasa BADLAR",
+    "goodDirection": "neutral",
+    "whatIs": "Tasa de interés que pagan los bancos privados por los plazos fijos de montos grandes.",
+    "howToRead": "Es una tasa anual, expresada en %. Se muestra el promedio de cada mes.",
+    "annotations": [
+      {
+        "date": "2002-01-01",
+        "label": "Fin de la convertibilidad"
+      },
+      {
+        "date": "2018-05-01",
+        "label": "Crisis cambiaria"
+      },
+      {
+        "date": "2020-03-01",
+        "label": "Pandemia (ASPO)"
+      },
+      {
+        "date": "2023-12-01",
+        "label": "Devaluación oficial"
+      },
+      {
+        "date": "2025-04-01",
+        "label": "Nuevo régimen cambiario (bandas)"
       }
     ]
   },
@@ -187,6 +349,33 @@
         "scale": 100,
         "default": true
       }
+    ],
+    "topic": "trabajo",
+    "shortTitle": "Desempleo",
+    "goodDirection": "down",
+    "whatIs": "Porcentaje de las personas que quieren trabajar y no tienen empleo. Lo mide el INDEC con la Encuesta Permanente de Hogares.",
+    "howToRead": "Es trimestral. Un valor más bajo indica menos personas sin trabajo, pero no dice nada sobre la calidad o la informalidad de los empleos.",
+    "annotations": [
+      {
+        "date": "2002-01-01",
+        "label": "Fin de la convertibilidad"
+      },
+      {
+        "date": "2018-05-01",
+        "label": "Crisis cambiaria"
+      },
+      {
+        "date": "2020-03-01",
+        "label": "Pandemia (ASPO)"
+      },
+      {
+        "date": "2023-12-01",
+        "label": "Devaluación oficial"
+      },
+      {
+        "date": "2025-04-01",
+        "label": "Nuevo régimen cambiario (bandas)"
+      }
     ]
   },
   {
@@ -209,6 +398,33 @@
         "label": "Recaudación total",
         "unit": "millones de pesos",
         "default": true
+      }
+    ],
+    "topic": "estado",
+    "shortTitle": "Recaudación",
+    "goodDirection": "neutral",
+    "whatIs": "Total de impuestos recaudados a nivel nacional, en millones de pesos corrientes.",
+    "howToRead": "Está en pesos corrientes: crece en parte por la inflación. Conviene mirar la tendencia, no sólo el nivel.",
+    "annotations": [
+      {
+        "date": "2002-01-01",
+        "label": "Fin de la convertibilidad"
+      },
+      {
+        "date": "2018-05-01",
+        "label": "Crisis cambiaria"
+      },
+      {
+        "date": "2020-03-01",
+        "label": "Pandemia (ASPO)"
+      },
+      {
+        "date": "2023-12-01",
+        "label": "Devaluación oficial"
+      },
+      {
+        "date": "2025-04-01",
+        "label": "Nuevo régimen cambiario (bandas)"
       }
     ]
   },
@@ -235,7 +451,34 @@
         "default": true
       }
     ],
-    "notes": "Valores nominales (pesos corrientes): no están ajustados por inflación."
+    "notes": "Valores nominales (pesos corrientes): no están ajustados por inflación.",
+    "topic": "trabajo",
+    "shortTitle": "Haber mínimo",
+    "goodDirection": "neutral",
+    "whatIs": "Monto mensual mínimo de la jubilación, en pesos corrientes. Lo informa la ANSES.",
+    "howToRead": "Son valores nominales, sin ajustar por inflación: casi siempre suben. Para saber si alcanza más o menos, hay que compararlos con los precios.",
+    "annotations": [
+      {
+        "date": "2002-01-01",
+        "label": "Fin de la convertibilidad"
+      },
+      {
+        "date": "2018-05-01",
+        "label": "Crisis cambiaria"
+      },
+      {
+        "date": "2020-03-01",
+        "label": "Pandemia (ASPO)"
+      },
+      {
+        "date": "2023-12-01",
+        "label": "Devaluación oficial"
+      },
+      {
+        "date": "2025-04-01",
+        "label": "Nuevo régimen cambiario (bandas)"
+      }
+    ]
   },
   {
     "source": "seriesapi",
@@ -258,6 +501,33 @@
         "unit": "millones USD",
         "default": true
       }
+    ],
+    "topic": "comercio",
+    "shortTitle": "Saldo comercial",
+    "goodDirection": "up",
+    "whatIs": "Diferencia entre lo que el país exporta y lo que importa en bienes, en millones de dólares.",
+    "howToRead": "Si es positivo (superávit) se exportó más de lo que se importó; si es negativo (déficit), al revés.",
+    "annotations": [
+      {
+        "date": "2002-01-01",
+        "label": "Fin de la convertibilidad"
+      },
+      {
+        "date": "2018-05-01",
+        "label": "Crisis cambiaria"
+      },
+      {
+        "date": "2020-03-01",
+        "label": "Pandemia (ASPO)"
+      },
+      {
+        "date": "2023-12-01",
+        "label": "Devaluación oficial"
+      },
+      {
+        "date": "2025-04-01",
+        "label": "Nuevo régimen cambiario (bandas)"
+      }
     ]
   },
   {
@@ -269,7 +539,7 @@
     "id": "importaciones",
     "title": "Importaciones totales",
     "category": "Comercio exterior",
-    "description": "Importaciones totales en dólares FOB.",
+    "description": "Importaciones totales en millones de dólares FOB.",
     "sourceOrg": "INDEC",
     "ids": [
       "78.3_IIT_0_A_25"
@@ -278,8 +548,35 @@
       {
         "column": "78.3_IIT_0_A_25",
         "label": "Importaciones totales",
-        "unit": "USD FOB",
+        "unit": "millones USD",
         "default": true
+      }
+    ],
+    "topic": "comercio",
+    "shortTitle": "Importaciones",
+    "goodDirection": "neutral",
+    "whatIs": "Valor total de los bienes que el país compra al exterior, en dólares FOB.",
+    "howToRead": "Acompaña a la actividad económica y a los precios internacionales: más importaciones no es bueno ni malo por sí solo.",
+    "annotations": [
+      {
+        "date": "2002-01-01",
+        "label": "Fin de la convertibilidad"
+      },
+      {
+        "date": "2018-05-01",
+        "label": "Crisis cambiaria"
+      },
+      {
+        "date": "2020-03-01",
+        "label": "Pandemia (ASPO)"
+      },
+      {
+        "date": "2023-12-01",
+        "label": "Devaluación oficial"
+      },
+      {
+        "date": "2025-04-01",
+        "label": "Nuevo régimen cambiario (bandas)"
       }
     ]
   },
@@ -303,6 +600,33 @@
         "label": "PIB a precios de 2004",
         "unit": "millones de pesos",
         "default": true
+      }
+    ],
+    "topic": "actividad",
+    "shortTitle": "PIB trimestral",
+    "goodDirection": "up",
+    "whatIs": "Valor de los bienes y servicios producidos en el país en cada trimestre, medido a precios constantes de 2004.",
+    "howToRead": "Al estar a precios constantes, muestra cambios en el volumen producido sin el efecto de la inflación.",
+    "annotations": [
+      {
+        "date": "2002-01-01",
+        "label": "Fin de la convertibilidad"
+      },
+      {
+        "date": "2018-05-01",
+        "label": "Crisis cambiaria"
+      },
+      {
+        "date": "2020-03-01",
+        "label": "Pandemia (ASPO)"
+      },
+      {
+        "date": "2023-12-01",
+        "label": "Devaluación oficial"
+      },
+      {
+        "date": "2025-04-01",
+        "label": "Nuevo régimen cambiario (bandas)"
       }
     ]
   },
@@ -347,6 +671,33 @@
         "label": "Combustibles y energía",
         "unit": "millones USD"
       }
+    ],
+    "topic": "comercio",
+    "shortTitle": "Exportaciones anuales",
+    "goodDirection": "up",
+    "whatIs": "Valor anual de los bienes que el país vende al exterior, en millones de dólares FOB, total y por rubro.",
+    "howToRead": "Cada punto es un año completo. Podés sumar rubros con las casillas debajo del gráfico.",
+    "annotations": [
+      {
+        "date": "2002-01-01",
+        "label": "Fin de la convertibilidad"
+      },
+      {
+        "date": "2018-05-01",
+        "label": "Crisis cambiaria"
+      },
+      {
+        "date": "2020-03-01",
+        "label": "Pandemia (ASPO)"
+      },
+      {
+        "date": "2023-12-01",
+        "label": "Devaluación oficial"
+      },
+      {
+        "date": "2025-04-01",
+        "label": "Nuevo régimen cambiario (bandas)"
+      }
     ]
   },
   {
@@ -390,6 +741,33 @@
         "label": "Combustibles y energía",
         "unit": "millones USD"
       }
+    ],
+    "topic": "comercio",
+    "shortTitle": "Exportaciones",
+    "goodDirection": "up",
+    "whatIs": "Valor de los bienes que el país vende al exterior, en millones de dólares FOB, total y por rubro.",
+    "howToRead": "Podés ver el total o sumar rubros con las casillas debajo del gráfico: productos primarios, manufacturas agropecuarias (MOA), industriales (MOI) y combustibles y energía.",
+    "annotations": [
+      {
+        "date": "2002-01-01",
+        "label": "Fin de la convertibilidad"
+      },
+      {
+        "date": "2018-05-01",
+        "label": "Crisis cambiaria"
+      },
+      {
+        "date": "2020-03-01",
+        "label": "Pandemia (ASPO)"
+      },
+      {
+        "date": "2023-12-01",
+        "label": "Devaluación oficial"
+      },
+      {
+        "date": "2025-04-01",
+        "label": "Nuevo régimen cambiario (bandas)"
+      }
     ]
   },
   {
@@ -420,6 +798,33 @@
         "unit": "%",
         "default": true
       }
+    ],
+    "topic": "precios",
+    "shortTitle": "Inflación esperada",
+    "goodDirection": "down",
+    "whatIs": "Es la inflación que esperan los analistas para los próximos doce meses, según el relevamiento mensual del BCRA.",
+    "howToRead": "Es una expectativa, no un dato observado. La mediana y el promedio pueden diferir cuando hay respuestas muy altas o muy bajas.",
+    "annotations": [
+      {
+        "date": "2002-01-01",
+        "label": "Fin de la convertibilidad"
+      },
+      {
+        "date": "2018-05-01",
+        "label": "Crisis cambiaria"
+      },
+      {
+        "date": "2020-03-01",
+        "label": "Pandemia (ASPO)"
+      },
+      {
+        "date": "2023-12-01",
+        "label": "Devaluación oficial"
+      },
+      {
+        "date": "2025-04-01",
+        "label": "Nuevo régimen cambiario (bandas)"
+      }
     ]
   },
   {
@@ -433,7 +838,7 @@
     "category": "Empleo",
     "kind": "timeseries",
     "chart": "line",
-    "description": "Índice de población empleada por aglomerado urbano (base ~100). El recurso se llama «trimestrales» pero sus filas son mensuales.",
+    "description": "Índice de población empleada por aglomerado urbano (base ~100), valores mensuales.",
     "url": "https://infra.datos.gob.ar/catalog/sspm/dataset/51/distribution/51.3/download/poblacion-empleada-total-por-aglomerado-urbano-encuesta-indicadores-laborales-trimestrales.csv",
     "datasetPage": "https://datos.gob.ar/dataset/empleo-total-por-aglomerado",
     "series": [
@@ -460,6 +865,33 @@
         "label": "Gran Mendoza",
         "unit": "índice",
         "default": true
+      }
+    ],
+    "topic": "trabajo",
+    "shortTitle": "Empleo por aglomerado",
+    "goodDirection": "up",
+    "whatIs": "Índice de población empleada en cuatro aglomerados urbanos: Gran Buenos Aires, Gran Córdoba, Gran Rosario y Gran Mendoza.",
+    "howToRead": "Un índice más alto indica más personas empleadas. Sirve para comparar la evolución entre aglomerados, no sus niveles.",
+    "annotations": [
+      {
+        "date": "2002-01-01",
+        "label": "Fin de la convertibilidad"
+      },
+      {
+        "date": "2018-05-01",
+        "label": "Crisis cambiaria"
+      },
+      {
+        "date": "2020-03-01",
+        "label": "Pandemia (ASPO)"
+      },
+      {
+        "date": "2023-12-01",
+        "label": "Devaluación oficial"
+      },
+      {
+        "date": "2025-04-01",
+        "label": "Nuevo régimen cambiario (bandas)"
       }
     ]
   },
@@ -501,6 +933,33 @@
         "label": "Gran Mendoza",
         "unit": "índice",
         "default": true
+      }
+    ],
+    "topic": "trabajo",
+    "shortTitle": "Empleo por aglomerado (anual)",
+    "goodDirection": "up",
+    "whatIs": "Índice de población empleada en cuatro aglomerados urbanos, con un valor por año.",
+    "howToRead": "Un índice más alto indica más personas empleadas. Sirve para comparar la evolución entre aglomerados, no sus niveles.",
+    "annotations": [
+      {
+        "date": "2002-01-01",
+        "label": "Fin de la convertibilidad"
+      },
+      {
+        "date": "2018-05-01",
+        "label": "Crisis cambiaria"
+      },
+      {
+        "date": "2020-03-01",
+        "label": "Pandemia (ASPO)"
+      },
+      {
+        "date": "2023-12-01",
+        "label": "Devaluación oficial"
+      },
+      {
+        "date": "2025-04-01",
+        "label": "Nuevo régimen cambiario (bandas)"
       }
     ]
   },
@@ -546,7 +1005,35 @@
         "scale": 100
       }
     ],
-    "notes": "Serie histórica discontinuada: llega hasta 2003 (EPH puntual)."
+    "notes": "Serie histórica discontinuada: llega hasta 2003 (EPH puntual).",
+    "topic": "trabajo",
+    "shortTitle": "Pobreza en el GBA",
+    "goodDirection": "down",
+    "historical": true,
+    "whatIs": "Porcentaje de personas y hogares bajo la línea de pobreza y de indigencia en el Gran Buenos Aires.",
+    "howToRead": "Serie histórica: termina en 2003 y no refleja la situación actual.",
+    "annotations": [
+      {
+        "date": "2002-01-01",
+        "label": "Fin de la convertibilidad"
+      },
+      {
+        "date": "2018-05-01",
+        "label": "Crisis cambiaria"
+      },
+      {
+        "date": "2020-03-01",
+        "label": "Pandemia (ASPO)"
+      },
+      {
+        "date": "2023-12-01",
+        "label": "Devaluación oficial"
+      },
+      {
+        "date": "2025-04-01",
+        "label": "Nuevo régimen cambiario (bandas)"
+      }
+    ]
   },
   {
     "source": "datosgobar",
@@ -586,6 +1073,34 @@
         "unit": "índice",
         "default": true
       }
+    ],
+    "topic": "trabajo",
+    "shortTitle": "Índice de salarios",
+    "goodDirection": "up",
+    "historical": true,
+    "whatIs": "Índice de salarios por sector (privado registrado, privado no registrado y público).",
+    "howToRead": "Serie histórica: termina en 2016 y no refleja la situación actual.",
+    "annotations": [
+      {
+        "date": "2002-01-01",
+        "label": "Fin de la convertibilidad"
+      },
+      {
+        "date": "2018-05-01",
+        "label": "Crisis cambiaria"
+      },
+      {
+        "date": "2020-03-01",
+        "label": "Pandemia (ASPO)"
+      },
+      {
+        "date": "2023-12-01",
+        "label": "Devaluación oficial"
+      },
+      {
+        "date": "2025-04-01",
+        "label": "Nuevo régimen cambiario (bandas)"
+      }
     ]
   },
   {
@@ -614,6 +1129,33 @@
         "label": "PIB per cápita en dólares",
         "unit": "USD por habitante"
       }
+    ],
+    "topic": "actividad",
+    "shortTitle": "PIB en dólares",
+    "goodDirection": "up",
+    "whatIs": "El PIB anual expresado en dólares corrientes, total y por habitante.",
+    "howToRead": "Depende de cuánto se produce y también del tipo de cambio usado para convertirlo, por eso puede variar mucho aunque la producción cambie poco.",
+    "annotations": [
+      {
+        "date": "2002-01-01",
+        "label": "Fin de la convertibilidad"
+      },
+      {
+        "date": "2018-05-01",
+        "label": "Crisis cambiaria"
+      },
+      {
+        "date": "2020-03-01",
+        "label": "Pandemia (ASPO)"
+      },
+      {
+        "date": "2023-12-01",
+        "label": "Devaluación oficial"
+      },
+      {
+        "date": "2025-04-01",
+        "label": "Nuevo régimen cambiario (bandas)"
+      }
     ]
   },
   {
@@ -630,6 +1172,10 @@
     "valueColumn": "superficie_km2",
     "valueLabel": "Superficie",
     "unit": "km²",
-    "chart": "bar"
+    "chart": "bar",
+    "topic": "estado",
+    "hidden": true,
+    "shortTitle": "Prueba (carga manual)",
+    "goodDirection": "neutral"
   }
 ]

@@ -1,39 +1,79 @@
 ---
 import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
 import Attribution from '../../components/Attribution.astro';
-import { loadDatasets, headline } from '../../lib/store.js';
-import { fmtDate, fmtVal, FREQ_LABEL } from '../../lib/format.js';
+import IndicatorCard from '../../components/IndicatorCard.astro';
+import { loadDatasets, byTopic, stats } from '../../lib/store.js';
+import { fmtDate, fmtValue, fmtDelta, FREQ_LABEL } from '../../lib/format.js';
+import { topicBySlug } from '../../lib/topics.js';
 export function getStaticPaths() { return loadDatasets().map((d) => ({ params: { id: d.id }, props: { d } })); }
 const { d } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-const h = d.kind === 'timeseries' ? headline(d) : null;
+const t = topicBySlug[d.topic];
+const st = stats(d);
+const related = byTopic(d.topic).filter((x) => x.id !== d.id).slice(0, 3);
+const arrow = { up: '▲', down: '▼', flat: '■' };
+const mk = (ch, title, label) => { const f = fmtDelta(ch); return f && { f, title, label, tone: st.tone(ch) }; };
+const pp = st?.mom?.kind === 'pp';
+const figs = st ? [mk(st.mom, 'Variación vs período anterior', 'vs ' + st.prevLabel), st.yoy && mk(st.yoy, pp ? 'Cambio frente a hace un año' : 'Variación interanual', 'vs ' + st.yoyLabel)].filter(Boolean) : [];
+const cfg = { annotations: d.annotations, topic: d.topic, plain: d.topic === 'trabajo' };
 ---
-<Base title={d.title} description={d.description}>
-  <p class="crumbs"><a href={`${base}/catalogo`}>Catálogo</a> › {d.category}</p>
-  <h1>{d.title}</h1>
-  <p class="lede">{d.description}</p>
-  {d.notes && <p class="note">{d.notes}</p>}
-  {h && (
-    <div class="kpi">
-      <div><b>{fmtVal(h.value, h.series.unit)}</b><span>{h.series.label}{d.monthlyRows ? ' (prom. mensual)' : ''} · {fmtDate(h.date, d.monthlyRows ? 'monthly' : d.frequency)}</span></div>
-      <div><b>{FREQ_LABEL[d.frequency]}</b><span>Frecuencia (inferida de las fechas)</span></div>
-      <div><b>{fmtDate(d.lastDataDate, d.frequency)}</b><span>Último dato publicado</span></div>
+<Base title={d.title} description={d.whatIs ?? d.description} active={d.topic}>
+  <section class="page-head" style={`--tc: var(--t-${d.topic})`}>
+    <div class="wrap">
+      <nav class="crumbs" aria-label="Migas de pan"><ol><li><a href={`${base}/`}>Inicio</a></li><li><a href={`${base}/tema/${d.topic}`}>{t.name}</a></li><li aria-current="page">{d.shortTitle}</li></ol></nav>
+      <p class="chip"><Icon topic={d.topic} size={16} />{t.name}</p>
+      <h1>{d.title}</h1>
+      <p class="meta">Último dato: <b>{fmtDate(d.lastDataDate, d.frequency)}</b> · {FREQ_LABEL[d.frequency]} · Fuente: {d.sourceOrg}</p>
     </div>
-  )}
-  <section class="panel" id="app" data-src={`${base}/data/${d.id}.json`} aria-label="Gráfico y controles">
-    <div class="controls" id="controls" hidden></div>
-    <div class="toggles" id="toggles" role="group" aria-label="Series visibles"></div>
-    <div class={`chart-box ${d.kind === 'categorical' ? 'bars' : ''}`}><canvas id="chart" role="img" aria-label={`Gráfico: ${d.title}`}></canvas></div>
-    <p class="status" id="status" role="status">Cargando datos…</p>
-    <details class="table-view"><summary>Ver como tabla</summary><div class="tbl-scroll"><table id="tbl"></table></div></details>
-    <div class="actions">
-      <button class="btn" id="dl-csv" type="button">Descargar CSV</button>
-      <a class="btn secondary" id="dl-json" href={`${base}/data/${d.id}.json`} download={`${d.id}.json`}>Descargar JSON</a>
-    </div>
-    <Attribution d={d} />
   </section>
+  <div class="wrap" data-page style={`--tc: var(--t-${d.topic})`}>
+    {d.historical && <p class="warn" role="note"><strong>Serie histórica.</strong> {d.notes ?? 'Dejó de actualizarse: sus datos terminan en ' + fmtDate(d.lastDataDate, d.frequency) + '.'}</p>}
+    {st && (
+      <dl class="figs">
+        <div class="fig fig-main"><dt>Último valor · {fmtDate(st.last[0], st.freq)}</dt><dd><b class="nowrap">{fmtValue(st.last[1], st.series.unit)}</b><small>{st.series.label}{d.monthlyRows ? ' (prom. mensual)' : ''}</small></dd></div>
+        {figs.map(({ f, title, label, tone }) => <div class={`fig tone-${tone}`}><dt>{title}</dt><dd><b class="delta nowrap"><span aria-hidden="true">{arrow[f.dir]}</span> {f.text}</b><small>{label}</small></dd></div>)}
+        <div class="fig" data-fig="max"><dt>Máximo del rango</dt><dd><b class="nowrap">{fmtValue(st.max[1], st.series.unit)}</b><small>{fmtDate(st.max[0], st.freq)}</small></dd></div>
+        <div class="fig" data-fig="min"><dt>Mínimo del rango</dt><dd><b class="nowrap">{fmtValue(st.min[1], st.series.unit)}</b><small>{fmtDate(st.min[0], st.freq)}</small></dd></div>
+      </dl>
+    )}
+
+    <section class="panel chart-app" aria-label="Gráfico y controles" data-src={`${base}/data/${d.id}.json`} data-config={JSON.stringify(cfg)}>
+      <div data-controls class="controls"></div>
+      <div data-legend class="legend" role="group" aria-label="Series visibles" hidden></div>
+      <div data-chart class="chart"></div>
+      <div data-events class="events" hidden></div>
+      <p data-status class="status" role="status" aria-live="polite">Cargando datos…</p>
+      <noscript><p class="status">El gráfico necesita JavaScript. Podés descargar los datos con los botones de abajo.</p></noscript>
+      <details class="table-view"><summary>Ver como tabla</summary><div class="tbl-scroll"><table data-table></table></div><p class="status" data-table-note></p></details>
+      <div class="actions">
+        <button class="btn" data-dl-csv type="button">Descargar CSV</button>
+        <a class="btn ghost" href={`${base}/data/${d.id}.json`} download={`${d.id}.json`}>Descargar JSON</a>
+      </div>
+    </section>
+
+    {(d.whatIs || d.howToRead) && (
+      <section class="explain" aria-label="Cómo entender este indicador">
+        {d.whatIs && <div><h2>¿Qué es?</h2><p>{d.whatIs}</p></div>}
+        {d.howToRead && <div><h2>¿Cómo leerlo?</h2><p>{d.howToRead}</p></div>}
+        {d.notes && !d.historical && <p class="note">{d.notes}</p>}
+      </section>
+    )}
+
+    {related.length > 0 && (
+      <section class="block" aria-labelledby="rel-t">
+        <div class="block-h"><h2 id="rel-t">Indicadores relacionados</h2><a class="more" href={`${base}/tema/${d.topic}`}>Ver todo {t.name} <span aria-hidden="true">→</span></a></div>
+        <div class="bento rel">{related.map((r) => <IndicatorCard d={r} size="s" />)}</div>
+      </section>
+    )}
+
+    <section class="block" aria-labelledby="fuente-t">
+      <h2 id="fuente-t">Fuente y licencia</h2>
+      <Attribution d={d} />
+    </section>
+  </div>
   <script>
-    import { initDetail } from '../../scripts/detail.js';
-    initDetail(document.getElementById('app'));
+    import { initChartApp } from '../../scripts/detail.js';
+    document.querySelectorAll('.chart-app').forEach((el) => initChartApp(el));
   </script>
 </Base>

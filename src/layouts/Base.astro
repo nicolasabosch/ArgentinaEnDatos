@@ -1,34 +1,67 @@
 ---
+import '@fontsource-variable/bricolage-grotesque';
+import '@fontsource-variable/inter';
 import '../styles/global.css';
-const { title = 'ArgentinaEnDatos', description = 'Datos abiertos de la Argentina, claros y con su fuente.' } = Astro.props;
+import Logo from '../components/Logo.astro';
+import Icon from '../components/Icon.astro';
+import { TOPICS } from '../lib/topics.js';
+const { title = 'ArgentinaEnDatos', description = 'Los indicadores de la economía argentina, claros y con su fuente.', active = '' } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-const path = Astro.url.pathname;
-const is = (p) => (p === '/' ? path === base + '/' || path === base || path === '/' : path.startsWith(base + p));
 ---
 <!doctype html>
 <html lang="es">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{title === 'ArgentinaEnDatos' ? title : `${title} · ArgentinaEnDatos`}</title>
+    <meta name="color-scheme" content="light dark" />
+    <title>{title === 'ArgentinaEnDatos' ? 'Argentina en Datos · La economía argentina, hoy' : `${title} · Argentina en Datos`}</title>
     <meta name="description" content={description} />
     <link rel="icon" href={`${base}/favicon.svg`} type="image/svg+xml" />
   </head>
   <body>
     <a class="skip" href="#contenido">Saltar al contenido</a>
-    <header class="site">
-      <div class="wrap">
-        <a class="brand" href={`${base}/`}>Argentina<span>En</span>Datos</a>
-        <nav class="main" aria-label="Principal">
-          <a href={`${base}/`} aria-current={is('/') ? 'page' : undefined}>Inicio</a>
-          <a href={`${base}/catalogo`} aria-current={is('/catalogo') || is('/datos') ? 'page' : undefined}>Catálogo</a>
-          <a href={`${base}/acerca`} aria-current={is('/acerca') ? 'page' : undefined}>Acerca de</a>
+    <header class="site" id="top">
+      <div class="wrap bar">
+        <a class="brand" href={`${base}/`} aria-label="Argentina en Datos, inicio">
+          <Logo /><span class="wm"><b>Argentina</b> en datos</span>
+        </a>
+        <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav-main"><span class="menu-ico" aria-hidden="true"></span><span>Menú</span></button>
+        <nav id="nav-main" class="main" aria-label="Principal">
+          <ul class="themes">
+            {TOPICS.map((t) => (
+              <li><a href={`${base}/tema/${t.slug}`} style={`--tc: var(--t-${t.slug})`} aria-current={active === t.slug ? 'page' : undefined}><Icon topic={t.slug} size={17} />{t.nav}</a></li>
+            ))}
+          </ul>
+          <ul class="util">
+            <li><a href={`${base}/datos`} aria-current={active === 'datos' ? 'page' : undefined}>Todos los datos</a></li>
+            <li><a href={`${base}/acerca`} aria-current={active === 'acerca' ? 'page' : undefined}>Acerca</a></li>
+          </ul>
         </nav>
       </div>
     </header>
-    <main id="contenido"><div class="wrap"><slot /></div></main>
+    <main id="contenido"><slot /></main>
     <footer class="site">
-      <div class="wrap">Sitio independiente, sin vínculo oficial con el Estado. Datos de <a href="https://datos.gob.ar">datos.gob.ar</a> bajo licencia CC BY 4.0, salvo indicación contraria en cada gráfico.</div>
+      <div class="wrap foot">
+        <div>
+          <a class="brand" href={`${base}/`}><Logo /><span class="wm"><b>Argentina</b> en datos</span></a>
+          <p>Sitio independiente, sin vínculo oficial con el Estado. Datos abiertos de <a href="https://datos.gob.ar">datos.gob.ar</a>, con licencia CC BY 4.0 salvo indicación contraria en cada indicador.</p>
+        </div>
+        <nav aria-label="Temas">
+          <h2>Temas</h2>
+          <ul>{TOPICS.map((t) => <li><a href={`${base}/tema/${t.slug}`}>{t.name}</a></li>)}</ul>
+        </nav>
+        <nav aria-label="Sitio">
+          <h2>Sitio</h2>
+          <ul><li><a href={`${base}/datos`}>Todos los datos</a></li><li><a href={`${base}/acerca`}>Acerca del sitio</a></li><li><a href="#top">Volver arriba</a></li></ul>
+        </nav>
+      </div>
     </footer>
+    <script>
+      const btn = document.querySelector('.menu-btn'), hdr = document.querySelector('header.site');
+      const set = (o) => { hdr.dataset.open = String(o); btn.setAttribute('aria-expanded', String(o)); };
+      btn.addEventListener('click', () => set(btn.getAttribute('aria-expanded') !== 'true'));
+      hdr.addEventListener('keydown', (e) => { if (e.key === 'Escape' && btn.getAttribute('aria-expanded') === 'true') { set(false); btn.focus(); } });
+      document.addEventListener('click', (e) => { if (!hdr.contains(e.target)) set(false); });
+    </script>
   </body>
 </html>

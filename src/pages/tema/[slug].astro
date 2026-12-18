@@ -1,0 +1,36 @@
+---
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import IndicatorCard from '../../components/IndicatorCard.astro';
+import { byTopic, stats, TOPICS, topicBySlug } from '../../lib/store.js';
+import { fmtDate } from '../../lib/format.js';
+export function getStaticPaths() { return TOPICS.filter((t) => byTopic(t.slug).length).map((t) => ({ params: { slug: t.slug }, props: { t } })); }
+const { t } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const ds = byTopic(t.slug).map((d) => ({ d, st: stats(d) }));
+const latest = ds.map(({ d }) => d.lastDataDate).sort().at(-1);
+const others = TOPICS.filter((o) => o.slug !== t.slug && byTopic(o.slug).length);
+---
+<Base title={t.name} description={t.intro} active={t.slug}>
+  <section class="page-head" style={`--tc: var(--t-${t.slug})`}>
+    <div class="wrap">
+      <nav class="crumbs" aria-label="Migas de pan"><ol><li><a href={`${base}/`}>Inicio</a></li><li aria-current="page">{t.name}</li></ol></nav>
+      <div class="ph-row">
+        <span class="ico big"><Icon topic={t.slug} size={30} /></span>
+        <div><h1>{t.name}</h1><p class="lede">{t.intro}</p></div>
+      </div>
+      <p class="meta">{ds.length} {ds.length === 1 ? 'indicador' : 'indicadores'} · dato más reciente: {fmtDate(latest, 'monthly')}</p>
+    </div>
+  </section>
+  <div class="wrap">
+    <div class="bento theme-list" style={`--tc: var(--t-${t.slug})`}>
+      {ds.map(({ d, st }, i) => <IndicatorCard d={d} st={st} size="m" />)}
+    </div>
+    <section class="block" aria-labelledby="otros-t">
+      <div class="block-h"><h2 id="otros-t">Otros temas</h2></div>
+      <ul class="pill-row">
+        {others.map((o) => <li><a class="pill-link" href={`${base}/tema/${o.slug}`} style={`--tc: var(--t-${o.slug})`}><Icon topic={o.slug} size={16} />{o.name}</a></li>)}
+      </ul>
+    </section>
+  </div>
+</Base>

@@ -19,7 +19,7 @@ Requiere Node 22+ (probado con Node 24). Si agregás o quitás datasets con el s
 - `data/manual/*.csv`: datos cargados a mano.
 - `scripts/fetch-data.mjs`: descarga + normalizador.
 - `public/data/*.json`: snapshots generados (versionados para que el sitio funcione sin red).
-- `src/`: páginas (Inicio, Catálogo, detalle por dataset, Acerca de) y `src/scripts/detail.js` (gráfico con Chart.js).
+- `src/`: páginas (Inicio, `/tema/<slug>`, `/datos` = Todos los datos, `/datos/<id>` detalle, Acerca). Gráficos en SVG propio (`src/scripts/linechart.js` + `detail.js`), sin librerías. Temas, íconos y orden en `src/lib/topics.js`; formato de valores/unidades en `src/lib/format.js`.
 
 ## Cómo agregar un dataset
 
@@ -39,6 +39,15 @@ Agregá una entrada a `data/catalog.json` y corré `npm run fetch-data`. Campos:
 | `chart` | `line` o `bar`. |
 | `featured` | `true` para mostrarlo en Inicio. |
 | `notes` | Aviso que se muestra en la página del dataset. |
+| `topic` | `precios`, `actividad`, `dolar`, `comercio`, `trabajo` o `estado`. |
+| `shortTitle` | Nombre corto para tarjetas. |
+| `goodDirection` | `up`, `down` o `neutral`: qué sentido de variación es "bueno" (colorea la tarjeta; `neutral` = gris). |
+| `whatIs`, `howToRead` | Textos breves de "¿Qué es?" y "¿Cómo leerlo?". |
+| `annotations` | `[{date,label}]`: eventos marcados en el gráfico (sólo los que caen en el rango visible). |
+| `hidden` | `true` lo oculta de listas, rutas y temas (ej.: dataset de prueba). |
+| `historical` | `true`: serie discontinuada; va a "Series históricas" en `/datos`. |
+
+**Unidades:** el formateador (`src/lib/format.js`) escala por el texto de `unit` (`millones USD`, `millones de pesos`, `pesos corrientes`, `pesos por USD`, `%`, `índice…`). La `unit` debe describir cómo vienen los valores crudos; una unidad no reconocida se muestra sin escalar.
 
 Para encontrar URLs de CSV: `https://datos.gob.ar/api/3/action/package_show?id=<name>` → `resources[].url`.
 
@@ -83,3 +92,8 @@ Cada página de dataset muestra organismo fuente, enlace al dataset, licencia, f
 - Versión deflactada del haber mínimo con el IPC (opcional en el plan): no implementada.
 - Se revisó el sitio en el navegador integrado (escritorio y un ancho mobile de 375 px en una página); no se probó en otros navegadores ni con lector de pantalla.
 - El modo claro se implementó con CSS pero no se inspeccionó visualmente (el navegador de prueba usa modo oscuro). Los colores de series no se pasaron por `validate_palette.js`; se usan los slots de la paleta de referencia del skill `dataviz`.
+
+## Notas técnicas de datos
+
+- El recurso del INDEC de empleo por aglomerado se llama «trimestrales» pero sus filas son mensuales.
+- `importaciones` (78.3_IIT_0_A_25) viene en millones de USD (FOB), no en dólares.

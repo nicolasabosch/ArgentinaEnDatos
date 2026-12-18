@@ -1,11 +1,21 @@
 ---
-const { values = [], color = 'var(--series-1)' } = Astro.props;
+// Mini gráfico con contexto: área suave, línea y punto marcado en el último valor (el rango de fechas va debajo, en la tarjeta).
+const { values = [], big = false } = Astro.props;
 const v = values.filter((x) => x != null);
-const W = 300, H = 56, P = 3;
-let d = '';
+const W = 200, H = big ? 72 : 52, P = 4;
+let line = '', area = '', dot = null;
 if (v.length > 1) {
   const min = Math.min(...v), max = Math.max(...v), span = max - min || 1;
-  d = v.map((x, i) => `${i ? 'L' : 'M'}${(P + (i / (v.length - 1)) * (W - 2 * P)).toFixed(1)},${(H - P - ((x - min) / span) * (H - 2 * P)).toFixed(1)}`).join('');
+  const pts = v.map((x, i) => [P + (i / (v.length - 1)) * (W - 2 * P), P + (1 - (x - min) / span) * (H - 2 * P)]);
+  line = pts.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(1)},${y.toFixed(1)}`).join('');
+  area = `${line}L${pts.at(-1)[0].toFixed(1)},${H}L${pts[0][0].toFixed(1)},${H}Z`;
+  const [lx, ly] = pts.at(-1); dot = { x: (lx / W) * 100, y: (ly / H) * 100 };
 }
 ---
-<svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d={d} fill="none" stroke={color} stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke" /></svg>
+<div class={`spark ${big ? 'spark-big' : ''}`} aria-hidden="true">
+  <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" focusable="false">
+    <path d={area} fill="var(--tc)" opacity=".13" />
+    <path d={line} fill="none" stroke="var(--tc)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke" />
+  </svg>
+  {dot && <span class="spark-dot" style={`left:${dot.x}%;top:${dot.y}%`}></span>}
+</div>

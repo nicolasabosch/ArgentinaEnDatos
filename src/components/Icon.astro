@@ -1,0 +1,6 @@
+---
+import { topicBySlug } from '../lib/topics.js';
+const { topic, size = 20 } = Astro.props;
+const t = topicBySlug[topic];
+---
+<svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" set:html={t?.icon} />
