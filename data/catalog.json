@@ -43,24 +43,12 @@
     "howToRead": "El gráfico muestra la variación interanual, calculada a partir del índice del INDEC: cuánto subieron los precios frente al mismo mes del año anterior. Si baja, los precios siguen subiendo, pero más lento. Podés cambiar a la variación mensual publicada por el INDEC o al nivel del índice.",
     "annotations": [
       {
-        "date": "2002-01-01",
-        "label": "Fin de la convertibilidad"
-      },
-      {
         "date": "2018-05-01",
         "label": "Crisis cambiaria"
       },
       {
-        "date": "2020-03-01",
-        "label": "Pandemia (ASPO)"
-      },
-      {
         "date": "2023-12-01",
         "label": "Devaluación oficial"
-      },
-      {
-        "date": "2025-04-01",
-        "label": "Bandas cambiarias"
       }
     ]
   },
@@ -100,24 +88,8 @@
     "howToRead": "Un valor más alto indica más actividad. La serie desestacionalizada quita los efectos típicos de cada época del año y sirve para comparar un mes con el anterior.",
     "annotations": [
       {
-        "date": "2002-01-01",
-        "label": "Fin de la convertibilidad"
-      },
-      {
-        "date": "2018-05-01",
-        "label": "Crisis cambiaria"
-      },
-      {
         "date": "2020-03-01",
         "label": "Pandemia (ASPO)"
-      },
-      {
-        "date": "2023-12-01",
-        "label": "Devaluación oficial"
-      },
-      {
-        "date": "2025-04-01",
-        "label": "Bandas cambiarias"
       }
     ]
   },
@@ -167,10 +139,6 @@
         "label": "Crisis cambiaria"
       },
       {
-        "date": "2020-03-01",
-        "label": "Pandemia (ASPO)"
-      },
-      {
         "date": "2023-12-01",
         "label": "Devaluación oficial"
       },
@@ -212,20 +180,8 @@
     "howToRead": "Se muestra el último dato de cada mes.",
     "annotations": [
       {
-        "date": "2002-01-01",
-        "label": "Fin de la convertibilidad"
-      },
-      {
         "date": "2018-05-01",
         "label": "Crisis cambiaria"
-      },
-      {
-        "date": "2020-03-01",
-        "label": "Pandemia (ASPO)"
-      },
-      {
-        "date": "2023-12-01",
-        "label": "Devaluación oficial"
       },
       {
         "date": "2025-04-01",
@@ -264,24 +220,8 @@
     "howToRead": "Está en pesos corrientes, así que tiende a crecer con los precios. Conviene mirar la tendencia más que el nivel.",
     "annotations": [
       {
-        "date": "2002-01-01",
-        "label": "Fin de la convertibilidad"
-      },
-      {
-        "date": "2018-05-01",
-        "label": "Crisis cambiaria"
-      },
-      {
         "date": "2020-03-01",
         "label": "Pandemia (ASPO)"
-      },
-      {
-        "date": "2023-12-01",
-        "label": "Devaluación oficial"
-      },
-      {
-        "date": "2025-04-01",
-        "label": "Bandas cambiarias"
       }
     ]
   },
@@ -315,24 +255,12 @@
     "howToRead": "Es una tasa anual, expresada en %. Se muestra el promedio de cada mes.",
     "annotations": [
       {
-        "date": "2002-01-01",
-        "label": "Fin de la convertibilidad"
-      },
-      {
         "date": "2018-05-01",
         "label": "Crisis cambiaria"
       },
       {
-        "date": "2020-03-01",
-        "label": "Pandemia (ASPO)"
-      },
-      {
         "date": "2023-12-01",
         "label": "Devaluación oficial"
-      },
-      {
-        "date": "2025-04-01",
-        "label": "Bandas cambiarias"
       }
     ],
     "datasetPage": "https://www.bcra.gob.ar/apis-banco-central/",
@@ -373,20 +301,8 @@
         "label": "Fin de la convertibilidad"
       },
       {
-        "date": "2018-05-01",
-        "label": "Crisis cambiaria"
-      },
-      {
         "date": "2020-03-01",
         "label": "Pandemia (ASPO)"
-      },
-      {
-        "date": "2023-12-01",
-        "label": "Devaluación oficial"
-      },
-      {
-        "date": "2025-04-01",
-        "label": "Bandas cambiarias"
       }
     ]
   },
@@ -419,24 +335,8 @@
     "howToRead": "Está en pesos corrientes: crece en parte por la inflación. Conviene mirar la tendencia, no sólo el nivel.",
     "annotations": [
       {
-        "date": "2002-01-01",
-        "label": "Fin de la convertibilidad"
-      },
-      {
-        "date": "2018-05-01",
-        "label": "Crisis cambiaria"
-      },
-      {
         "date": "2020-03-01",
         "label": "Pandemia (ASPO)"
-      },
-      {
-        "date": "2023-12-01",
-        "label": "Devaluación oficial"
-      },
-      {
-        "date": "2025-04-01",
-        "label": "Bandas cambiarias"
       }
     ]
   },
@@ -446,24 +346,12 @@
     "kind": "timeseries",
     "annotations": [
       {
-        "date": "2002-01-01",
-        "label": "Fin de la convertibilidad"
-      },
-      {
-        "date": "2018-05-01",
-        "label": "Crisis cambiaria"
-      },
-      {
         "date": "2020-03-01",
         "label": "Pandemia (ASPO)"
       },
       {
         "date": "2023-12-01",
         "label": "Devaluación oficial"
-      },
-      {
-        "date": "2025-04-01",
-        "label": "Bandas cambiarias"
       }
     ],
     "id": "resultado-primario",
@@ -497,24 +385,8 @@
     "kind": "timeseries",
     "annotations": [
       {
-        "date": "2002-01-01",
-        "label": "Fin de la convertibilidad"
-      },
-      {
-        "date": "2018-05-01",
-        "label": "Crisis cambiaria"
-      },
-      {
         "date": "2020-03-01",
         "label": "Pandemia (ASPO)"
-      },
-      {
-        "date": "2023-12-01",
-        "label": "Devaluación oficial"
-      },
-      {
-        "date": "2025-04-01",
-        "label": "Bandas cambiarias"
       }
     ],
     "id": "resultado-financiero",
@@ -573,24 +445,8 @@
     "howToRead": "Son valores nominales, sin ajustar por inflación: casi siempre suben. Para saber si alcanza más o menos, hay que compararlos con los precios.",
     "annotations": [
       {
-        "date": "2002-01-01",
-        "label": "Fin de la convertibilidad"
-      },
-      {
-        "date": "2018-05-01",
-        "label": "Crisis cambiaria"
-      },
-      {
-        "date": "2020-03-01",
-        "label": "Pandemia (ASPO)"
-      },
-      {
         "date": "2023-12-01",
         "label": "Devaluación oficial"
-      },
-      {
-        "date": "2025-04-01",
-        "label": "Bandas cambiarias"
       }
     ]
   },
@@ -628,20 +484,8 @@
         "label": "Fin de la convertibilidad"
       },
       {
-        "date": "2018-05-01",
-        "label": "Crisis cambiaria"
-      },
-      {
-        "date": "2020-03-01",
-        "label": "Pandemia (ASPO)"
-      },
-      {
         "date": "2023-12-01",
         "label": "Devaluación oficial"
-      },
-      {
-        "date": "2025-04-01",
-        "label": "Bandas cambiarias"
       }
     ]
   },
@@ -674,20 +518,8 @@
     "howToRead": "Acompaña a la actividad económica y a los precios internacionales: más importaciones no es bueno ni malo por sí solo.",
     "annotations": [
       {
-        "date": "2002-01-01",
-        "label": "Fin de la convertibilidad"
-      },
-      {
-        "date": "2018-05-01",
-        "label": "Crisis cambiaria"
-      },
-      {
         "date": "2020-03-01",
         "label": "Pandemia (ASPO)"
-      },
-      {
-        "date": "2023-12-01",
-        "label": "Devaluación oficial"
       },
       {
         "date": "2025-04-01",
@@ -728,20 +560,8 @@
         "label": "Fin de la convertibilidad"
       },
       {
-        "date": "2018-05-01",
-        "label": "Crisis cambiaria"
-      },
-      {
         "date": "2020-03-01",
         "label": "Pandemia (ASPO)"
-      },
-      {
-        "date": "2023-12-01",
-        "label": "Devaluación oficial"
-      },
-      {
-        "date": "2025-04-01",
-        "label": "Bandas cambiarias"
       }
     ]
   },
@@ -796,22 +616,6 @@
       {
         "date": "2002-01-01",
         "label": "Fin de la convertibilidad"
-      },
-      {
-        "date": "2018-05-01",
-        "label": "Crisis cambiaria"
-      },
-      {
-        "date": "2020-03-01",
-        "label": "Pandemia (ASPO)"
-      },
-      {
-        "date": "2023-12-01",
-        "label": "Devaluación oficial"
-      },
-      {
-        "date": "2025-04-01",
-        "label": "Bandas cambiarias"
       }
     ]
   },
@@ -864,24 +668,8 @@
     "howToRead": "Podés ver el total o sumar rubros con las casillas debajo del gráfico: productos primarios, manufacturas agropecuarias (MOA), industriales (MOI) y combustibles y energía.",
     "annotations": [
       {
-        "date": "2002-01-01",
-        "label": "Fin de la convertibilidad"
-      },
-      {
-        "date": "2018-05-01",
-        "label": "Crisis cambiaria"
-      },
-      {
         "date": "2020-03-01",
         "label": "Pandemia (ASPO)"
-      },
-      {
-        "date": "2023-12-01",
-        "label": "Devaluación oficial"
-      },
-      {
-        "date": "2025-04-01",
-        "label": "Bandas cambiarias"
       }
     ]
   },
@@ -920,18 +708,6 @@
     "whatIs": "Es la inflación que esperan los analistas para los próximos doce meses, según el relevamiento mensual del BCRA.",
     "howToRead": "Es una expectativa, no un dato observado. La mediana y el promedio pueden diferir cuando hay respuestas muy altas o muy bajas.",
     "annotations": [
-      {
-        "date": "2002-01-01",
-        "label": "Fin de la convertibilidad"
-      },
-      {
-        "date": "2018-05-01",
-        "label": "Crisis cambiaria"
-      },
-      {
-        "date": "2020-03-01",
-        "label": "Pandemia (ASPO)"
-      },
       {
         "date": "2023-12-01",
         "label": "Devaluación oficial"
@@ -989,24 +765,8 @@
     "howToRead": "Un índice más alto indica más personas empleadas. Sirve para comparar la evolución entre aglomerados, no sus niveles.",
     "annotations": [
       {
-        "date": "2002-01-01",
-        "label": "Fin de la convertibilidad"
-      },
-      {
-        "date": "2018-05-01",
-        "label": "Crisis cambiaria"
-      },
-      {
         "date": "2020-03-01",
         "label": "Pandemia (ASPO)"
-      },
-      {
-        "date": "2023-12-01",
-        "label": "Devaluación oficial"
-      },
-      {
-        "date": "2025-04-01",
-        "label": "Bandas cambiarias"
       }
     ]
   },
@@ -1057,24 +817,8 @@
     "howToRead": "Un índice más alto indica más personas empleadas. Sirve para comparar la evolución entre aglomerados, no sus niveles.",
     "annotations": [
       {
-        "date": "2002-01-01",
-        "label": "Fin de la convertibilidad"
-      },
-      {
-        "date": "2018-05-01",
-        "label": "Crisis cambiaria"
-      },
-      {
         "date": "2020-03-01",
         "label": "Pandemia (ASPO)"
-      },
-      {
-        "date": "2023-12-01",
-        "label": "Devaluación oficial"
-      },
-      {
-        "date": "2025-04-01",
-        "label": "Bandas cambiarias"
       }
     ]
   },
@@ -1084,24 +828,12 @@
     "kind": "timeseries",
     "annotations": [
       {
-        "date": "2002-01-01",
-        "label": "Fin de la convertibilidad"
-      },
-      {
-        "date": "2018-05-01",
-        "label": "Crisis cambiaria"
-      },
-      {
         "date": "2020-03-01",
         "label": "Pandemia (ASPO)"
       },
       {
         "date": "2023-12-01",
         "label": "Devaluación oficial"
-      },
-      {
-        "date": "2025-04-01",
-        "label": "Bandas cambiarias"
       }
     ],
     "id": "pobreza",
@@ -1213,22 +945,6 @@
       {
         "date": "2002-01-01",
         "label": "Fin de la convertibilidad"
-      },
-      {
-        "date": "2018-05-01",
-        "label": "Crisis cambiaria"
-      },
-      {
-        "date": "2020-03-01",
-        "label": "Pandemia (ASPO)"
-      },
-      {
-        "date": "2023-12-01",
-        "label": "Devaluación oficial"
-      },
-      {
-        "date": "2025-04-01",
-        "label": "Bandas cambiarias"
       }
     ]
   },
@@ -1281,22 +997,6 @@
       {
         "date": "2002-01-01",
         "label": "Fin de la convertibilidad"
-      },
-      {
-        "date": "2018-05-01",
-        "label": "Crisis cambiaria"
-      },
-      {
-        "date": "2020-03-01",
-        "label": "Pandemia (ASPO)"
-      },
-      {
-        "date": "2023-12-01",
-        "label": "Devaluación oficial"
-      },
-      {
-        "date": "2025-04-01",
-        "label": "Bandas cambiarias"
       }
     ]
   },
@@ -1340,18 +1040,6 @@
       {
         "date": "2018-05-01",
         "label": "Crisis cambiaria"
-      },
-      {
-        "date": "2020-03-01",
-        "label": "Pandemia (ASPO)"
-      },
-      {
-        "date": "2023-12-01",
-        "label": "Devaluación oficial"
-      },
-      {
-        "date": "2025-04-01",
-        "label": "Bandas cambiarias"
       }
     ]
   },
@@ -1456,24 +1144,12 @@
     "howToRead": "Un valor más alto indica más confianza y uno más bajo, menos. Es un índice de opinión, no una medición de la actividad: sirve como pista de cómo se sienten los hogares, que puede anticipar o no su comportamiento de consumo. Conviene mirar la tendencia de varios meses más que un solo dato.",
     "annotations": [
       {
-        "date": "2002-01-01",
-        "label": "Fin de la convertibilidad"
-      },
-      {
         "date": "2018-05-01",
         "label": "Crisis cambiaria"
       },
       {
         "date": "2020-03-01",
         "label": "Pandemia (ASPO)"
-      },
-      {
-        "date": "2023-12-01",
-        "label": "Devaluación oficial"
-      },
-      {
-        "date": "2025-04-01",
-        "label": "Bandas cambiarias"
       }
     ]
   },

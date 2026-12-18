@@ -59,7 +59,8 @@ Cargar `dataviz` antes de tocar gráficos. Requisitos:
   - 2020-03: Pandemia (ASPO)
   - 2023-12: Devaluación oficial
   - 2025-04: Bandas cambiarias
-  No agregar otros eventos.
+  No agregar otros eventos. Cada indicador lleva sólo los que tienen relación directa con él (por ejemplo, la pandemia en actividad y empleo; la devaluación y las bandas en dólar y precios), no los cinco en todos.
+- Cada serie muestra el valor del primer punto (punto hueco) y del último (punto lleno) del tramo elegido.
 - Barras para categóricos.
 - Accesible: `role="img"` + descripción textual, tabla alternativa "Ver como tabla".
 

@@ -1,5 +1,5 @@
 // Gráfico de líneas/área en SVG propio: ejes con fechas y unidad, grilla sutil, crosshair + tooltip (mouse, tocar y teclado),
-// anotaciones de eventos, último punto destacado con su valor. Sin dependencias.
+// anotaciones de eventos, primer y último punto del tramo con su valor. Sin dependencias.
 import { fmtValue, fmtAxis, fmtDate, unitLabel, axisSpec } from '../lib/format.js';
 
 const NS = 'http://www.w3.org/2000/svg';
@@ -112,7 +112,7 @@ export class LineChart {
 
     // series
     const stride = Math.max(1, Math.floor(live.length / (pw * 1.5)));
-    const ends = [];
+    const ends = [], starts = [];
     for (const i of idx) {
       const c = color(i); let d = '', area = '', started = false, lastX = 0, firstX = 0;
       const base = Y(y0 < 0 && y1 > 0 ? 0 : y0).toFixed(1);
@@ -136,6 +136,16 @@ export class LineChart {
         s += `<path d="${dd}" fill="none" stroke="${c}" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round"/>`;
         ends.push({ i, x: X(T(live[k][0])), y: Y(live[k][i + 1]), v: live[k][i + 1], c });
       }
+      // primer valor del tramo elegido
+      let f = 0; while (f < live.length && live[f][i + 1] == null) f++;
+      if (f < live.length && f < k) starts.push({ x: X(T(live[f][0])), y: Y(live[f][i + 1]), v: live[f][i + 1], c });
+    }
+    // etiquetas de valor inicial (punto hueco, texto a la derecha del punto)
+    starts.sort((a, b) => a.y - b.y); let prevS = -99;
+    for (const e of starts) {
+      s += `<circle cx="${e.x.toFixed(1)}" cy="${e.y.toFixed(1)}" r="4" fill="${surface}" stroke="${e.c}" stroke-width="2"/>`;
+      let ty = e.y - 10; if (ty < mt + 8) ty = e.y + 16; if (ty - prevS < 14 && ty > prevS) ty = prevS + 14; prevS = ty;
+      s += `<text x="${(e.x + 6).toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="start" class="lc-end lc-start" fill="${muted}" stroke="${surface}" stroke-width="4" paint-order="stroke">${esc(fmtValue(e.v, unit))}</text>`;
     }
     // etiquetas de valor final (sin colisión)
     ends.sort((a, b) => a.y - b.y); let prev = -99;
