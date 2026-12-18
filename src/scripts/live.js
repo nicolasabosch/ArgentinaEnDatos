@@ -5,6 +5,7 @@
 import { mergeLive, liveStartDate, liveUrl, bcraTable, BCRA_API, SERIES_API } from '../lib/normalize.js';
 import { stats, cardModel, sparkGeometry, ARROW, srDelta } from '../lib/stats.js';
 import { fmtDate, fmtParts, fmtValue, fmtDelta } from '../lib/format.js';
+import { DOLARAPI, quotesFromApi, quotesFromRows, latestReference, quotesHTML } from '../lib/quotes.js';
 
 const TTL = 15 * 60 * 1000; // caché por pestaña entre páginas, para no consultar la API en cada navegación
 const TIMEOUT = 8000;
@@ -126,7 +127,48 @@ function statusText(r, d) {
   return `Copia del ${dmy(d.fetchedAt)}${r.error ? ' (no se pudo consultar la API en vivo)' : ''}`;
 }
 
+// ---------- dólares no oficiales (DolarAPI, CORS *) ----------
+// Cotizaciones del momento, sin historia. Caché de 5 min en sessionStorage; timeout de 8 s; si falla, queda la copia del snapshot.
+// Respeta el mismo override de pruebas que el resto (aed-api-base). La brecha usa el minorista del BCRA (dataset tipo-cambio, en vivo si se puede).
+const QUOTES_ID = 'dolares-no-oficiales', QUOTES_TTL = 5 * 60 * 1000;
+let quotesP = null;
+export function getQuotes() {
+  return (quotesP ??= (async () => {
+    const snap = await loadSnapshot(QUOTES_ID), base = quotesFromRows(snap.rows);
+    const ref = await getData(snap.reference.dataset).then((r) => latestReference(r.d, snap.reference.column)).catch(() => null);
+    const copy = (error) => ({ quotes: base, ref, live: false, error, fetchedAt: snap.fetchedAt });
+    try {
+      let c = null; const key = 'aed-live:' + QUOTES_ID;
+      try { c = JSON.parse(sessionStorage.getItem(key)); if (!c || Date.now() - c.at > QUOTES_TTL) c = null; } catch { c = null; }
+      if (!c) {
+        const res = await fetch(redirect(DOLARAPI, DOLARAPI), { signal: AbortSignal.timeout(TIMEOUT) });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        c = { at: Date.now(), list: await res.json() };
+        try { sessionStorage.setItem(key, JSON.stringify(c)); } catch { /* cuota llena */ }
+      }
+      const quotes = quotesFromApi(c.list, base);
+      if (!quotes.length) return copy('DolarAPI no devolvió datos');
+      return { quotes, ref, live: true, at: c.at };
+    } catch (e) {
+      console.warn(`[datos en vivo] ${QUOTES_ID}: se usa la copia (${e.message})`);
+      return copy(e.message);
+    }
+  })());
+}
+
+async function hydrateQuotes(el) {
+  const r = await getQuotes(), kind = el.dataset.liveKind;
+  el.classList.toggle('is-live', r.live);
+  if (kind === 'status') setText(el, r.live ? `En vivo · DolarAPI, consultada a las ${hhmm(r.at)}` : `Copia del ${dmy(r.fetchedAt)} (no se pudo consultar DolarAPI en vivo)`);
+  else if (kind === 'quotes') {
+    // con la copia también se vuelve a armar el panel: la brecha puede usar un oficial del BCRA más nuevo que el del build
+    const html = quotesHTML(r.quotes, r.ref); if (el.dataset.html !== html) { el.innerHTML = html; el.dataset.html = html; }
+    el.dataset.state = r.live ? 'live' : 'copy';
+  }
+}
+
 async function hydrate(el) {
+  if (el.dataset.live === QUOTES_ID) return hydrateQuotes(el);
   const id = el.dataset.live, r = await getData(id).catch(() => null); if (!r) return;
   el.classList.toggle('is-live', r.live);
   const kind = el.dataset.liveKind;

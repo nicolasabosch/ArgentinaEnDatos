@@ -3,6 +3,9 @@ import Base from '../../layouts/Base.astro';
 import Icon from '../../components/Icon.astro';
 import Attribution from '../../components/Attribution.astro';
 import IndicatorCard from '../../components/IndicatorCard.astro';
+import SourceBadge from '../../components/SourceBadge.astro';
+import AuctionsView from '../../components/AuctionsView.astro';
+import { quotesHTML, quotesFromRows, latestReference, dmy } from '../../lib/quotes.js';
 import { loadDatasets, byTopic, stats, isLive } from '../../lib/store.js';
 import { fmtDate, fmtValue, fmtDelta, FREQ_LABEL } from '../../lib/format.js';
 import { topicBySlug } from '../../lib/topics.js';
@@ -15,7 +18,8 @@ const related = byTopic(d.topic).filter((x) => x.id !== d.id).slice(0, 3);
 const arrow = { up: '▲', down: '▼', flat: '■' };
 const mk = (key, ch, title, label) => { const f = fmtDelta(ch); return f && { key, f, title, label, tone: st.tone(ch) }; };
 const live = isLive(d);
-const isPyr = d.kind === 'pyramid';
+const isPyr = d.kind === 'pyramid', isQuotes = d.kind === 'quotes', isAuc = d.kind === 'auctions';
+const qRef = isQuotes ? latestReference(loadDatasets().find((x) => x.id === d.reference.dataset), d.reference.column) : null;
 const pp = st?.mom?.kind === 'pp' || st?.mom?.kind === 'abs';
 const figs = st ? [mk('mom', st.mom, 'Variación vs período anterior', 'vs ' + st.prevLabel), st.yoy && mk('yoy', st.yoy, pp ? 'Cambio frente a hace un año' : 'Variación interanual', 'vs ' + st.yoyLabel)].filter(Boolean) : [];
 // Pirámide (censos): cifras de resumen en lugar de las de serie temporal
@@ -29,16 +33,22 @@ const cfg = { annotations: d.annotations, topic: d.topic, plain: d.topic === 'tr
   <section class="page-head" style={`--tc: var(--t-${d.topic})`}>
     <div class="wrap">
       <nav class="crumbs" aria-label="Migas de pan"><ol><li><a href={`${base}/`}>Inicio</a></li><li><a href={`${base}/tema/${d.topic}`}>{t.name}</a></li><li aria-current="page">{d.shortTitle}</li></ol></nav>
-      <p class="chip"><Icon topic={d.topic} size={16} />{t.name}</p>
+      <p class="chip-row"><span class="chip"><Icon topic={d.topic} size={16} />{t.name}</span><SourceBadge d={d} /></p>
       <h1>{d.title}</h1>
-      {isPyr
+      {isQuotes
+        ? <p class="meta">Cotizaciones del momento, sin historia · Última actualización: <b>{dmy(d.lastDataDate)}</b> · Fuente: {d.sourceOrg}</p>
+        : isAuc
+        ? <p class="meta">Última licitación: <b>{dmy(d.lastDataDate)}</b> · {d.rows.length} licitaciones recientes · Fuente: {d.sourceOrg}</p>
+        : isPyr
         ? <p class="meta">Censos 2010 y 2022 · Datos cerrados (carga manual) · Fuente: {d.sourceOrg}</p>
         : <p class="meta">Último dato: <b data-live={live ? d.id : undefined} data-live-kind="last">{fmtDate(d.lastDataDate, d.frequency)}</b> · {FREQ_LABEL[d.frequency]} · Fuente: {d.sourceOrg}</p>}
+      {isQuotes && <p class="live-status" data-live={d.id} data-live-kind="status">Consultando DolarAPI en vivo…</p>}
       {live && <p class="live-status" data-live={d.id} data-live-kind="status">Consultando datos en vivo…</p>}
     </div>
   </section>
   <div class="wrap" data-page style={`--tc: var(--t-${d.topic})`}>
     {d.historical && <p class="warn" role="note"><strong>Serie histórica.</strong> {d.notes ?? 'Dejó de actualizarse: sus datos terminan en ' + fmtDate(d.lastDataDate, d.frequency) + '.'}</p>}
+    {d.official === false && d.sourceNote && <p class="warn unofficial-note" role="note"><strong>Fuente no oficial.</strong> {d.sourceNote}</p>}
     {isPyr && (
       <dl class="figs">
         <div class="fig fig-main"><dt>Población total · Censo 2022</dt><dd><b class="nowrap">{int(sm.totals.current)}</b><small>{sm.totals.delta >= 0 ? '+' : '−'}{int(Math.abs(sm.totals.delta))} personas ({sm.totalChangePct >= 0 ? '+' : '−'}{nf(Math.abs(sm.totalChangePct))} %) vs {int(sm.totals.previous)} en 2010</small></dd></div>
@@ -54,7 +64,13 @@ const cfg = { annotations: d.annotations, topic: d.topic, plain: d.topic === 'tr
       </dl>
     )}
 
-    {isPyr ? (
+    {isQuotes ? (
+    <section class="panel quotes-panel" aria-label="Cotizaciones del dólar no oficial">
+      <div class="quotes" data-live={d.id} data-live-kind="quotes" set:html={quotesHTML(quotesFromRows(d.rows), qRef)}></div>
+    </section>
+    ) : isAuc ? (
+    <AuctionsView d={d} />
+    ) : isPyr ? (
     <section class="panel pyr-app" aria-label="Pirámide poblacional y controles" data-pyramid={JSON.stringify({ id: d.id, rows: d.rows, summary: sm })}>
       <div data-controls class="controls"></div>
       <div data-legend class="legend pyr-legend"></div>
@@ -113,6 +129,8 @@ const cfg = { annotations: d.annotations, topic: d.topic, plain: d.topic === 'tr
   <script>
     import { initChartApp } from '../../scripts/detail.js';
     import { initPyramid } from '../../scripts/pyramid.js';
+    import { initAuctions } from '../../scripts/auctions.js';
+    initAuctions();
     document.querySelectorAll('.chart-app').forEach((el) => initChartApp(el));
     document.querySelectorAll('.pyr-app').forEach((el) => initPyramid(el));
   </script>

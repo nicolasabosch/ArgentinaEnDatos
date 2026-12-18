@@ -67,7 +67,7 @@ const cfg = { annotations: ipc.annotations, series: ist.idx, unit: '%', single: 
     <section class="block" aria-labelledby="temas-t">
       <div class="block-h"><h2 id="temas-t">Explorá por tema</h2></div>
       <div class="themes-grid">
-        {TOPICS.map((t) => { const ds = byTopic(t.slug); return (
+        {TOPICS.map((t) => { const ds = byTopic(t.slug).filter((d) => d.official !== false); return (
           <article class="theme-card" style={`--tc: var(--t-${t.slug})`}>
             <span class="ico big"><Icon topic={t.slug} size={26} /></span>
             <h3><a class="stretch" href={`${base}/tema/${t.slug}`}>{t.name}</a></h3>

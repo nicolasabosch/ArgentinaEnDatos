@@ -1412,5 +1412,134 @@
     "notes": "Datos cerrados del censo (carga manual): no se actualizan hasta el próximo censo. La suma por grupos de edad del Censo 2022 es la de la tabulación de Redatam y puede diferir de la cifra total publicada del censo.",
     "whatIs": "Muestra cuántas personas hay en cada grupo de edad de cinco años, separadas por sexo, según los dos últimos censos nacionales. La forma de la pirámide dice cómo está compuesta la población: una base ancha indica muchos chicos; una punta más gruesa, más adultos mayores.",
     "howToRead": "Los varones van a la izquierda y las mujeres a la derecha; las edades suben de abajo hacia arriba. Cada barra es el porcentaje de la población total de ese censo, no la cantidad de personas, para poder comparar 2010 y 2022 aunque la población creció. Las barras llenas son 2022 y el contorno es 2010."
+  },
+  {
+    "source": "seriesapi",
+    "license": "CC BY 4.0",
+    "frequency": "auto",
+    "chart": "line",
+    "kind": "timeseries",
+    "id": "confianza-consumidor",
+    "title": "Índice de Confianza del Consumidor (ICC)",
+    "category": "Economía",
+    "description": "Índice de Confianza del Consumidor de la Universidad Torcuato Di Tella (UTDT), nacional, mensual. Mide las expectativas de los hogares sobre su situación económica y la del país.",
+    "sourceOrg": "Universidad Torcuato Di Tella (UTDT), publicado en datos.gob.ar",
+    "official": false,
+    "sourceNote": "Lo elabora la Universidad Torcuato Di Tella; se publica en datos.gob.ar",
+    "ids": [
+      "380.3_ICC_NACIONNAL_0_T_12"
+    ],
+    "series": [
+      {
+        "column": "380.3_ICC_NACIONNAL_0_T_12",
+        "label": "ICC nacional (índice)",
+        "unit": "índice",
+        "default": true,
+        "derived": [
+          {
+            "type": "mom",
+            "label": "Variación mensual",
+            "unit": "%"
+          },
+          {
+            "type": "yoy",
+            "label": "Variación interanual",
+            "unit": "%"
+          }
+        ]
+      }
+    ],
+    "topic": "actividad",
+    "shortTitle": "Confianza del consumidor",
+    "goodDirection": "up",
+    "whatIs": "Mide qué tan optimistas o pesimistas están los hogares sobre su situación económica y la del país, a partir de una encuesta mensual. Lo elabora la Universidad Torcuato Di Tella (UTDT), no un organismo del Estado; se publica en datos.gob.ar.",
+    "howToRead": "Un valor más alto indica más confianza y uno más bajo, menos. Es un índice de opinión, no una medición de la actividad: sirve como pista de cómo se sienten los hogares, que puede anticipar o no su comportamiento de consumo. Conviene mirar la tendencia de varios meses más que un solo dato.",
+    "annotations": [
+      {
+        "date": "2002-01-01",
+        "label": "Fin de la convertibilidad"
+      },
+      {
+        "date": "2018-05-01",
+        "label": "Crisis cambiaria"
+      },
+      {
+        "date": "2020-03-01",
+        "label": "Pandemia (ASPO)"
+      },
+      {
+        "date": "2023-12-01",
+        "label": "Devaluación oficial"
+      },
+      {
+        "date": "2025-04-01",
+        "label": "Bandas cambiarias"
+      }
+    ]
+  },
+  {
+    "id": "dolares-no-oficiales",
+    "title": "Dólares no oficiales: blue, MEP, CCL y tarjeta",
+    "shortTitle": "Dólares no oficiales",
+    "category": "Finanzas y moneda",
+    "description": "Cotizaciones del momento del dólar blue, MEP (bolsa), contado con liquidación (CCL) y tarjeta, con su brecha contra el dólar oficial minorista del BCRA. No tiene historia: muestra la última cotización disponible.",
+    "kind": "quotes",
+    "chart": "quotes",
+    "source": "dolarapi",
+    "url": "https://dolarapi.com/v1/dolares",
+    "datasetPage": "https://dolarapi.com/docs/argentina/",
+    "quotes": [
+      {
+        "casa": "blue",
+        "label": "Dólar blue"
+      },
+      {
+        "casa": "bolsa",
+        "label": "Dólar MEP (bolsa)"
+      },
+      {
+        "casa": "contadoconliqui",
+        "label": "Dólar CCL (contado con liquidación)"
+      },
+      {
+        "casa": "tarjeta",
+        "label": "Dólar tarjeta"
+      }
+    ],
+    "referenceDataset": "tipo-cambio",
+    "referenceColumn": 4,
+    "sourceOrg": "DolarAPI (dolarapi.com)",
+    "license": "Sin licencia informada: servicio de un tercero",
+    "official": false,
+    "sourceNote": "Cotizaciones que releva DolarAPI, un servicio privado e independiente. El Estado no publica estas cotizaciones: son precios de mercado, no una fuente oficial.",
+    "topic": "dolar",
+    "goodDirection": "neutral",
+    "notes": "Son cotizaciones del momento (sin historia), tomadas de DolarAPI, un servicio de terceros. La brecha se calcula contra el dólar oficial minorista del BCRA (último dato publicado), no contra la cotización «oficial» de DolarAPI.",
+    "whatIs": "Son los precios a los que se compran y venden dólares fuera del mercado oficial de cambios: el blue (efectivo, informal), el MEP y el CCL (operaciones con bonos o acciones) y el dólar tarjeta (el oficial con impuestos y percepciones). No los publica el Estado: los releva un servicio privado.",
+    "howToRead": "La brecha es cuánto más caro (o más barato) es cada dólar frente al oficial minorista del BCRA, en porcentaje de la cotización de venta. Una brecha de 2 % significa que ese dólar cuesta 2 % más que el oficial. El dólar tarjeta incluye impuestos y percepciones, por eso su brecha es alta aunque parta del oficial."
+  },
+  {
+    "id": "licitaciones",
+    "title": "Licitaciones de deuda del Tesoro",
+    "shortTitle": "Licitaciones del Tesoro",
+    "category": "Sector público",
+    "description": "Resultado de las licitaciones de letras y bonos del Tesoro: monto adjudicado, vencimientos, rollover y composición por tipo de instrumento.",
+    "kind": "auctions",
+    "chart": "auctions",
+    "source": "licitaciones",
+    "url": "https://licitaciones.ar/",
+    "datasetPage": "https://licitaciones.ar/",
+    "fallbackFile": "data/manual/licitaciones-respaldo.json",
+    "officialPage": "https://www.argentina.gob.ar/economia/finanzas/licitaciones",
+    "sourceOrg": "licitaciones.ar, con datos del Ministerio de Economía (Secretaría de Finanzas)",
+    "license": "Sin licencia informada: sitio de un tercero",
+    "official": false,
+    "sourceNote": "Los resultados los publica la Secretaría de Finanzas en su sitio, pero no hay API ni dataset oficial: estos datos se toman de licitaciones.ar, un sitio de terceros armado con información del Ministerio de Economía.",
+    "topic": "estado",
+    "goodDirection": "neutral",
+    "frequency": "irregular",
+    "notes": "Datos tomados de licitaciones.ar (sitio de terceros), que replica los resultados del Ministerio de Economía. Se actualizan al regenerar el sitio; no se consultan en vivo. Para el resultado oficial, ver la página de la Secretaría de Finanzas.",
+    "whatIs": "El Tesoro se financia en pesos emitiendo letras y bonos en licitaciones periódicas. Cada una adjudica un monto a los inversores y, con eso, renueva (o no) la deuda que vence ese día.",
+    "howToRead": "El rollover es el monto adjudicado dividido por lo que vencía: 100 % significa que se renovó todo el vencimiento; más de 100 %, que el Tesoro obtuvo financiamiento neto; menos de 100 %, que devolvió más de lo que tomó. Algunas licitaciones no informan el monto de vencimientos y quedan sin dato."
   }
 ]

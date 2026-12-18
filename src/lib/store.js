@@ -18,7 +18,8 @@ export function loadDatasets() {
     if (!existsSync(f)) continue; // entrada sin snapshot (fetch falló): no se publica
     const snap = JSON.parse(readFileSync(f, 'utf8'));
     const d = { ...snap, title: e.title, description: e.description, notes: e.notes ?? null, topic: e.topic, shortTitle: e.shortTitle ?? e.title,
-      goodDirection: e.goodDirection ?? 'neutral', whatIs: e.whatIs ?? null, howToRead: e.howToRead ?? null, annotations: e.annotations ?? [], historical: !!e.historical, featured: !!e.featured, changeKind: e.changeKind ?? null };
+      goodDirection: e.goodDirection ?? 'neutral', whatIs: e.whatIs ?? null, howToRead: e.howToRead ?? null, annotations: e.annotations ?? [], historical: !!e.historical, featured: !!e.featured, changeKind: e.changeKind ?? null,
+      official: e.official !== false, sourceNote: e.sourceNote ?? null, officialPage: e.officialPage ?? null };
     cache.push(d);
   }
   return cache;
@@ -44,5 +45,6 @@ export function liveSpecs() {
 }
 export const isLive = (d) => LIVE_SOURCES.includes(d.source);
 
-export function latestDataDate(ds = loadCurrent()) { return ds.map((d) => d.lastDataDate).filter(Boolean).sort().at(-1); }
+// Sólo series de tiempo: las cotizaciones (hoy) y las licitaciones no cuentan como «dato publicado» del inicio.
+export function latestDataDate(ds = loadCurrent()) { return ds.filter((d) => d.kind === 'timeseries').map((d) => d.lastDataDate).filter(Boolean).sort().at(-1); }
 export { TOPICS, topicBySlug };

@@ -2,25 +2,61 @@
 import Icon from './Icon.astro';
 import Sparkline from './Sparkline.astro';
 import MiniPyramid from './MiniPyramid.astro';
+import SourceBadge from './SourceBadge.astro';
+import { num as aNum } from '../lib/auctions.js';
 import { stats, isLive } from '../lib/store.js';
 import { cardModel, ARROW, srDelta } from '../lib/stats.js';
 import { fmtParts, fmtDelta, fmtDate } from '../lib/format.js';
 const { d, size = 's' } = Astro.props;
-const isPyr = d.kind === 'pyramid';
-const st = isPyr ? null : (Astro.props.st ?? stats(d));
+const isPyr = d.kind === 'pyramid', isQuotes = d.kind === 'quotes', isAuc = d.kind === 'auctions';
+const plain = isPyr || isQuotes || isAuc;
+const st = plain ? null : (Astro.props.st ?? stats(d));
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 // Mismo modelo que usa el navegador para actualizar la tarjeta con datos en vivo (src/scripts/live.js).
 // Pirámide (datos cerrados del censo): total 2022 y cambio vs 2010; sin consulta en vivo ni sparkline de serie.
-const m = isPyr ? null : cardModel(d, st);
+const m = plain ? null : cardModel(d, st);
+// Cotizaciones: dólar blue (venta), primera fila del snapshot. Licitaciones: monto adjudicado de la última y su rollover.
+const blue = isQuotes ? d.rows.find((r) => r[0] === 'blue') ?? null : null;
+const qp = blue ? fmtParts(blue[3], 'pesos por USD') : null;
+const au = isAuc ? d.latest : null;
+const ap = isAuc ? fmtParts(aNum(au.totalAdjudicatedARS), 'millones de pesos', true) : null;
+const roll = isAuc ? aNum(au.rolloverPercent) : null;
+const rvals = isAuc ? d.rolloverSeries.map((r) => r.rolloverPercent) : [];
 const pyr = isPyr ? { p: fmtParts(d.summary.totals.current, 'personas'), dl: fmtDelta({ kind: 'pct', delta: d.summary.totalChangePct }) } : null;
 const live = isLive(d);
 ---
-{isPyr ? (
+{isQuotes ? (
+<article class="card card-m tone-neutral" style={`--tc: var(--t-${d.topic})`}>
+  <header class="card-h">
+    <span class="ico"><Icon topic={d.topic} size={18} /></span>
+    <h3><a class="stretch" href={`${base}/datos/${d.id}`}>{d.shortTitle}</a></h3>
+  </header>
+  <SourceBadge d={d} />
+  {qp && <p class="val"><span class="pre">{qp.pre}</span><span class="num">{qp.num}</span><span class="mag">{qp.mag}{qp.tail}</span></p>}
+  <p class="what">{blue ? `${blue[1]} · cotización de venta` : 'Cotizaciones del momento'}</p>
+  <p class="delta">Blue, MEP, CCL y tarjeta, con su brecha vs. el oficial</p>
+  <footer class="card-f"><span>Sin historia: cotización del momento</span><span>{fmtDate(d.lastDataDate, 'daily')}</span></footer>
+</article>
+) : isAuc ? (
 <article class={`card card-${size} tone-neutral`} style={`--tc: var(--t-${d.topic})`} data-big={String(size !== 's')}>
   <header class="card-h">
     <span class="ico"><Icon topic={d.topic} size={18} /></span>
     <h3><a class="stretch" href={`${base}/datos/${d.id}`}>{d.shortTitle}</a></h3>
   </header>
+  <SourceBadge d={d} />
+  <p class="val"><span class="pre">{ap.pre}</span><span class="num">{ap.num}</span><span class="mag">{ap.mag}{ap.tail}</span></p>
+  <p class="what">Adjudicado en la última licitación</p>
+  {roll != null && <p class="delta">Rollover {roll.toLocaleString('es-AR', { maximumFractionDigits: 1 })} %</p>}
+  <Sparkline values={rvals} big={size !== 's'} />
+  <footer class="card-f"><span>Rollover, últimas {rvals.length}</span><span>{fmtDate(au.date, 'daily')}</span></footer>
+</article>
+) : isPyr ? (
+<article class={`card card-${size} tone-neutral`} style={`--tc: var(--t-${d.topic})`} data-big={String(size !== 's')}>
+  <header class="card-h">
+    <span class="ico"><Icon topic={d.topic} size={18} /></span>
+    <h3><a class="stretch" href={`${base}/datos/${d.id}`}>{d.shortTitle}</a></h3>
+  </header>
+  <SourceBadge d={d} />
   <p class="val"><span class="pre">{pyr.p.pre}</span><span class="num">{pyr.p.num}</span><span class="mag">{pyr.p.mag}{pyr.p.tail}</span></p>
   <p class="what">Población total · Censo 2022</p>
   {pyr.dl && (
@@ -36,6 +72,7 @@ const live = isLive(d);
     <span class="ico"><Icon topic={d.topic} size={18} /></span>
     <h3><a class="stretch" href={`${base}/datos/${d.id}`}>{d.shortTitle}</a></h3>
   </header>
+  <SourceBadge d={d} />
   <p class="val"><span class="pre">{m.p.pre}</span><span class="num">{m.p.num}</span><span class="mag">{m.p.mag}{m.p.tail}</span></p>
   <p class="what">{m.what}</p>
   {m.dl && (

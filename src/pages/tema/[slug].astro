@@ -2,13 +2,19 @@
 import Base from '../../layouts/Base.astro';
 import Icon from '../../components/Icon.astro';
 import IndicatorCard from '../../components/IndicatorCard.astro';
-import { byTopic, stats, TOPICS, topicBySlug } from '../../lib/store.js';
+import SourceBadge from '../../components/SourceBadge.astro';
+import { quotesHTML, quotesFromRows, latestReference } from '../../lib/quotes.js';
+import { byTopic, stats, loadDatasets, TOPICS, topicBySlug } from '../../lib/store.js';
 import { fmtDate } from '../../lib/format.js';
 export function getStaticPaths() { return TOPICS.filter((t) => byTopic(t.slug).length).map((t) => ({ params: { slug: t.slug }, props: { t } })); }
 const { t } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const ds = byTopic(t.slug).map((d) => ({ d, st: stats(d) }));
-const latest = ds.filter(({ d }) => d.kind !== 'pyramid').map(({ d }) => d.lastDataDate).sort().at(-1);
+const latest = ds.filter(({ d }) => d.kind === 'timeseries').map(({ d }) => d.lastDataDate).sort().at(-1);
+// Cotizaciones no oficiales (dólar): van en una sección propia debajo de los indicadores oficiales del tema.
+const quotes = ds.find(({ d }) => d.kind === 'quotes')?.d ?? null;
+const qRef = quotes ? latestReference(loadDatasets().find((x) => x.id === quotes.reference.dataset), quotes.reference.column) : null;
+const grid = ds.filter(({ d }) => d.kind !== 'quotes');
 const onlyClosed = ds.every(({ d }) => d.kind === 'pyramid'); // temas sin series en vivo (censos): sin «dato más reciente»
 const others = TOPICS.filter((o) => o.slug !== t.slug && byTopic(o.slug).length);
 ---
@@ -27,8 +33,17 @@ const others = TOPICS.filter((o) => o.slug !== t.slug && byTopic(o.slug).length)
   </section>
   <div class="wrap">
     <div class="bento theme-list" style={`--tc: var(--t-${t.slug})`}>
-      {ds.map(({ d, st }, i) => <IndicatorCard d={d} st={st} size="m" />)}
+      {grid.map(({ d, st }) => <IndicatorCard d={d} st={st} size="m" />)}
     </div>
+    {quotes && (
+      <section class="block" aria-labelledby="noof-t" style={`--tc: var(--t-${t.slug})`}>
+        <div class="block-h"><h2 id="noof-t">Dólares no oficiales</h2><a class="more" href={`${base}/datos/${quotes.id}`}>Ver el detalle <span aria-hidden="true">→</span></a></div>
+        <p class="chip-row"><SourceBadge d={quotes} /></p>
+        <p class="lede-sm">{quotes.sourceNote} Son cotizaciones del momento, sin historia; la brecha se mide contra el dólar oficial minorista del BCRA.</p>
+        <p class="live-status" data-live={quotes.id} data-live-kind="status">Consultando DolarAPI en vivo…</p>
+        <div class="quotes" data-live={quotes.id} data-live-kind="quotes" set:html={quotesHTML(quotesFromRows(quotes.rows), qRef)}></div>
+      </section>
+    )}
     <section class="block" aria-labelledby="otros-t">
       <div class="block-h"><h2 id="otros-t">Otros temas</h2></div>
       <ul class="pill-row">

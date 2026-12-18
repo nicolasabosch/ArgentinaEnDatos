@@ -11,6 +11,14 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   <div class="wrap"><div class="prose">
     <h2>De dónde salen los datos</h2>
     <p>Los datos provienen del portal <a href="https://datos.gob.ar">datos.gob.ar</a> (archivos CSV de su catálogo y la <a href="https://apis.datos.gob.ar/series/api/">API de series de tiempo</a>), de la <a href="https://www.bcra.gob.ar/apis-banco-central/">API oficial del BCRA</a> y de datos cargados a mano a partir de informes oficiales. Los organismos productores (INDEC, BCRA, Secretaría de Hacienda, Ministerio de Economía, ANSES, entre otros) se indican en cada indicador. Los indicadores de la API de series (inflación, actividad, base monetaria, desempleo, pobreza, recaudación, resultado primario y financiero, haber mínimo, saldo comercial, importaciones y PIB trimestral) y los de la API del BCRA (tipo de cambio oficial, reservas y tasa BADLAR) se <strong>consultan en vivo</strong> cada vez que abrís la página. Los demás (exportaciones, empleo por aglomerado, PIB en dólares, expectativas de inflación, indigencia y las series históricas) vienen de archivos CSV que no permiten consultas desde el navegador, o de carga manual: se muestran desde una copia que se actualiza al regenerar el sitio. Cada indicador indica si el dato es en vivo o una copia, y de qué fecha. Si la consulta en vivo falla, se muestra la última copia.</p>
+    <h2 id="oficiales">Fuentes oficiales y no oficiales</h2>
+    <p>Siempre que existe una fuente oficial (una API o un dataset que publica el Estado), los datos salen de ahí. Sólo cuando no hay ninguna se usa otra fuente, y en ese caso se marca con la etiqueta <span class="badge-unofficial"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3 2.5 20h19Z"/><path d="M12 10v4.5M12 17.5v.01"/></svg>Fuente no oficial</span> en la tarjeta, en la página del indicador y en su atribución. Los indicadores oficiales no llevan etiqueta. Hoy hay tres fuentes no oficiales:</p>
+    <ul class="plain">
+      <li><strong>Dólares no oficiales (blue, MEP, CCL y tarjeta):</strong> cotizaciones del momento que releva <a href="https://dolarapi.com">DolarAPI</a>, un servicio privado. El Estado no publica estas cotizaciones. La brecha de cada una se calcula contra el dólar oficial minorista del BCRA, no contra el «oficial» de DolarAPI.</li>
+      <li><strong>Índice de Confianza del Consumidor:</strong> lo elabora la Universidad Torcuato Di Tella (no un organismo del Estado); se publica en datos.gob.ar.</li>
+      <li><strong>Licitaciones del Tesoro:</strong> los resultados los publica la Secretaría de Finanzas, pero no hay API ni dataset oficial; se leen de <a href="https://licitaciones.ar">licitaciones.ar</a>, un sitio de terceros armado con información del Ministerio de Economía. En la página se enlaza el resultado oficial en <a href="https://www.argentina.gob.ar/economia/finanzas/licitaciones">argentina.gob.ar</a>.</li>
+    </ul>
+    <p>Los dólares no oficiales se consultan en vivo desde el navegador (con respaldo en la última copia); el índice de confianza, como el resto de la API de series; las licitaciones sólo se actualizan al regenerar el sitio.</p>
     <h2>Licencia</h2>
     <p>Los conjuntos de datos están bajo licencia <a href="https://creativecommons.org/licenses/by/4.0/deed.es">Creative Commons Atribución 4.0 (CC BY 4.0)</a>. Cada indicador muestra organismo fuente, enlace al dataset, licencia y fecha de última actualización.</p>
     <h2>Cómo se calculan algunos indicadores</h2>
@@ -19,7 +27,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     <h2>Eventos en los gráficos</h2>
     <p>Algunos gráficos marcan hitos de política económica (fin de la convertibilidad, crisis cambiaria de 2018, pandemia, devaluación de diciembre de 2023 y las bandas cambiarias de abril de 2025) para dar contexto temporal. Son referencias, no explicaciones de la serie.</p>
     <h2>Qué no incluye</h2>
-    <p>Dólar blue/MEP/CCL, Merval, riesgo país, canasta básica y deuda pública: no hay una serie oficial vigente disponible en las fuentes usadas.</p>
+    <p>Merval, riesgo país, canasta básica y la deuda pública total: no hay una serie oficial vigente disponible en las fuentes usadas. El dólar blue, MEP, CCL y tarjeta sí están, pero como fuente no oficial (ver arriba).</p>
     <h2>Cómo agregar datos propios</h2>
     <p>Poné un archivo CSV (UTF-8) en <code>data/manual/</code>, agregá una entrada con <code>"source": "manual"</code> en <code>data/catalog.json</code> y ejecutá <code>npm run fetch-data</code>. El detalle está en el README del proyecto.</p>
   </div></div>

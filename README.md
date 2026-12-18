@@ -47,6 +47,7 @@ Agregá una entrada a `data/catalog.json` y corré `npm run fetch-data`. Campos:
 | `goodDirection` | `up`, `down` o `neutral`: qué sentido de variación es "bueno" (colorea la tarjeta; `neutral` = gris). |
 | `whatIs`, `howToRead` | Textos breves de "¿Qué es?" y "¿Cómo leerlo?". |
 | `annotations` | `[{date,label}]`: eventos marcados en el gráfico (sólo los que caen en el rango visible). |
+| `official`, `sourceNote` | `official: false` marca la fuente como **no oficial**: badge «Fuente no oficial» en tarjeta, detalle, listado y atribución (con `sourceNote`). Sin el campo = oficial. Hoy: `confianza-consumidor` (UTDT), `dolares-no-oficiales` (DolarAPI) y `licitaciones` (licitaciones.ar). |
 | `hidden` | `true` lo oculta de listas, rutas y temas (ej.: dataset de prueba). |
 | `historical` | `true`: serie discontinuada; va a "Series históricas" en `/datos`. |
 
@@ -115,3 +116,8 @@ Cada página de dataset muestra organismo fuente, enlace al dataset, licencia, f
 
 - El recurso del INDEC de empleo por aglomerado se llama «trimestrales» pero sus filas son mensuales.
 - `importaciones` (78.3_IIT_0_A_25) viene en millones de USD (FOB), no en dólares.
+
+## Fuentes no oficiales (kinds `quotes` y `auctions`)
+
+- **`dolares-no-oficiales`** (`kind: "quotes"`, `source: "dolarapi"`): cotizaciones del momento (blue, MEP, CCL, tarjeta) de `dolarapi.com/v1/dolares`, sin historia. Nunca se usa la cotización «oficial» de DolarAPI: la brecha se calcula contra el minorista del BCRA (variable 4 del dataset `tipo-cambio`). `fetch-data` guarda un snapshot diario de respaldo; el navegador consulta en vivo (timeout 8 s, caché de 5 min en `sessionStorage`, respeta `aed-api-base`) y si falla muestra «Copia del dd/mm/aaaa». Lógica compartida en `src/lib/quotes.js`.
+- **`licitaciones`** (`kind: "auctions"`, `source: "licitaciones"`): scraping de `licitaciones.ar` en `scripts/sources/licitaciones.mjs` (sólo Node; no se consulta en vivo). Montos en **millones de pesos**. Si el scraping falla o no trae licitaciones se conserva el snapshot anterior; si no hay ninguno se siembra con `data/manual/licitaciones-respaldo.json` (`isFallback: true`).

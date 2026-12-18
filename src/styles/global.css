@@ -307,3 +307,54 @@ footer.site { margin-top: clamp(3rem, 7vw, 5.5rem); background: var(--bg-soft); 
 .srcs { list-style: none; margin: 0; padding: 0; display: grid; gap: .3rem; }
 .pyr-mini svg { overflow: hidden; }
 tfoot th, tfoot td { font-weight: 700; background: var(--bg-soft); }
+
+/* ---------- Fuente no oficial (badge) ---------- */
+/* Ámbar del «sol de mayo» sobre la superficie; el texto usa --ink (contraste AA en claro y oscuro). */
+.badge-unofficial { display: inline-flex; align-items: center; gap: .3rem; width: fit-content; font: 650 .74rem/1.2 var(--font-body); letter-spacing: .01em; padding: .2rem .55rem .2rem .45rem; border-radius: 999px; color: var(--ink); background: color-mix(in srgb, var(--sun) 24%, var(--surface)); border: 1px solid color-mix(in srgb, var(--sun) 70%, var(--line)); white-space: nowrap; vertical-align: middle; }
+.badge-unofficial svg { flex: none; color: color-mix(in srgb, var(--sun) 55%, var(--ink)); }
+.chip-row { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin: 0 0 .15rem; }
+.card > .badge-unofficial { margin: .1rem 0 .15rem; }
+.dmeta .badge-unofficial { margin-right: .4rem; font-size: .72rem; padding-block: .08rem; }
+.attrib .badge-unofficial { margin-right: .5rem; }
+.attrib-unofficial { grid-column: 1 / -1; } .attrib-unofficial dd { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .6rem; }
+.unofficial-note { margin-top: 1.25rem; }
+.plain { padding-left: 1.2rem; color: var(--ink-2); display: grid; gap: .5rem; }
+.lede-sm { color: var(--ink-2); max-width: 70ch; margin-top: .3rem; font-size: .95rem; }
+.muted { color: var(--muted); }
+.nowrap { white-space: nowrap; }
+
+/* ---------- Dólares no oficiales (cotizaciones) ---------- */
+.quotes { margin-top: .75rem; }
+.qgrid { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: .9rem; }
+.qcard { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem 1.1rem; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: .25rem; border-top: 3px solid var(--tc, var(--t-dolar)); }
+.qcard h3 { font-size: 1rem; }
+.qval { display: flex; align-items: baseline; gap: .4rem; margin: .2rem 0 0; } .qval b { font: 760 clamp(1.5rem, 1.2rem + 1vw, 1.9rem)/1.1 var(--font-display); letter-spacing: -.02em; font-variant-numeric: tabular-nums; } .qval span { color: var(--muted); font-size: .8rem; }
+.qsub, .qtime { margin: 0; font-size: .85rem; color: var(--ink-2); } .qtime { color: var(--muted); font-size: .78rem; margin-top: auto; padding-top: .4rem; }
+.qgap { margin: .15rem 0 0; font-size: .9rem; color: var(--ink-2); } .qgap b { font-variant-numeric: tabular-nums; color: var(--ink); }
+.qref { margin: 1rem 0 0; color: var(--ink-2); font-size: .92rem; } .qnote { margin: .35rem 0 0; color: var(--muted); font-size: .82rem; }
+
+/* ---------- Licitaciones del Tesoro ---------- */
+.auc-panel { --bar: color-mix(in oklab, var(--tc) 78%, var(--ink)); margin-top: .6rem; }
+.auc-sub { margin: 0 0 .9rem; color: var(--ink-2); font-size: .92rem; }
+.comp { list-style: none; padding: 0; margin: 0; display: grid; gap: .85rem; }
+.comp-row { display: grid; grid-template-columns: minmax(150px, 2fr) 3fr auto; gap: .4rem .9rem; align-items: center; font-size: .9rem; }
+.comp-t { background: var(--bg-soft); border-radius: 4px; height: 18px; overflow: hidden; } .comp-t span { display: block; height: 100%; background: var(--bar); border-radius: 0 4px 4px 0; }
+.comp-v { text-align: right; font-variant-numeric: tabular-nums; }
+@media (max-width: 640px) { .comp-row { grid-template-columns: 1fr auto; } .comp-t { grid-column: 1 / -1; grid-row: 2; } }
+.rchart { position: relative; }
+.rplot { position: relative; height: 250px; margin: 1.4rem 0 0 2.9rem; border-bottom: 1px solid var(--line); }
+.rgrid { position: absolute; left: 0; right: 0; border-top: 1px solid var(--grid); height: 0; } .rgrid i { position: absolute; left: -2.9rem; top: -.6em; width: 2.5rem; white-space: nowrap; text-align: right; font: normal 500 .72rem var(--font-body); color: var(--muted); font-variant-numeric: tabular-nums; }
+.rgrid:first-of-type { border-top: 0; }
+.rgrid.r100 { border-top: 1.5px dashed var(--ink-2); z-index: 3; pointer-events: none; }
+.rleg { display: flex; align-items: center; gap: .5rem; margin: 0; font-size: .8rem; color: var(--ink-2); } .rleg i { width: 22px; border-top: 1.5px dashed var(--ink-2); }
+.rbars { list-style: none; margin: 0; padding: 0; position: absolute; inset: 0; z-index: 2; display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: 3px; }
+.rbar { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; outline: none; cursor: default; }
+.rfill { width: 74%; max-width: 38px; flex: none; background: var(--bar); border-radius: 4px 4px 0 0; min-height: 2px; }
+.rv { flex: none; margin-bottom: 2px; text-align: center; font: 650 .7rem/1.1 var(--font-body); color: var(--ink); font-variant-numeric: tabular-nums; pointer-events: none; }
+.rbar:hover .rfill, .rbar.on .rfill { outline: 2px solid var(--ink); outline-offset: 1px; }
+.rbar:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; border-radius: 6px; }
+.rd { position: absolute; top: calc(100% + 5px); left: 0; right: 0; text-align: center; font-size: .66rem; line-height: 1.15; color: var(--muted); text-transform: uppercase; letter-spacing: .02em; } .rd b { display: block; font-size: .78rem; color: var(--ink-2); }
+.rchart { padding-bottom: 2.2rem; }
+.rtip { position: absolute; left: 0; top: 0; min-width: 0; max-width: 300px; font-size: .8rem; }
+.tbl-scroll.tall { max-height: 460px; }
+.ext-links { gap: .5rem; } .ext-links li { overflow-wrap: anywhere; }

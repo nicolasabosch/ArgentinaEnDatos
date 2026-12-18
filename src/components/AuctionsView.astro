@@ -1,0 +1,89 @@
+---
+// Página de licitaciones del Tesoro (kind "auctions"): cifras de la última licitación, composición por tipo de instrumento,
+// rollover de las últimas 12 y tabla de las recientes. Todo se arma en el build (datos de scripts/sources/licitaciones.mjs);
+// el único JS es el tooltip de las barras de rollover (src/scripts/auctions.js). Montos en MILLONES de pesos; null = «sin dato».
+import { fmtValue } from '../lib/format.js';
+import { typeLabel, num, dmyShort } from '../lib/auctions.js';
+const { d } = Astro.props;
+const MES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+const mon = (v) => (v == null ? 'sin dato' : fmtValue(v, 'millones de pesos', true));
+const pc = (x, dec = 1) => (x == null ? 'sin dato' : `${x.toLocaleString('es-AR', { minimumFractionDigits: dec, maximumFractionDigits: dec })} %`);
+const longDate = (iso) => `${+iso.slice(8, 10)} de ${['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'][+iso.slice(5, 7) - 1]} de ${iso.slice(0, 4)}`;
+const L = d.latest, det = d.detailed;
+const roll = num(L.rolloverPercent), adj = num(L.totalAdjudicatedARS), mat = num(L.maturityAmountARS), off = num(L.totalOfferedARS);
+// composición
+const types = d.typeTotals.filter((t) => t.value != null);
+const typeSum = types.reduce((s, t) => s + t.value, 0), typeMax = Math.max(...types.map((t) => t.value), 0);
+// rollover
+const series = d.rolloverSeries;
+const top = Math.max(150, Math.ceil(Math.max(...series.map((r) => r.rolloverPercent)) / 50) * 50);
+const grid = Array.from({ length: top / 50 + 1 }, (_, i) => i * 50);
+const alt = `Gráfico de barras del rollover de las últimas ${series.length} licitaciones, de ${dmyShort(series[0].date)} a ${dmyShort(series.at(-1).date)}, con una línea en 100 %. ` +
+  `El último valor es ${pc(series.at(-1).rolloverPercent)}; el mínimo, ${pc(Math.min(...series.map((r) => r.rolloverPercent)))}, y el máximo, ${pc(Math.max(...series.map((r) => r.rolloverPercent)))}. Los datos están en la tabla de abajo.`;
+---
+<dl class="figs">
+  <div class="fig fig-main"><dt>Adjudicado · {dmyShort(L.date)}</dt><dd><b class="nowrap">{mon(adj)}</b><small>Monto que aceptó el Tesoro en la última licitación</small></dd></div>
+  <div class="fig"><dt>Vencimientos que cubría</dt><dd><b class="nowrap">{mon(mat)}</b><small>{mat == null ? 'La fuente no informa el monto de esta licitación' : 'Deuda que vencía en esa fecha'}</small></dd></div>
+  <div class="fig"><dt>Rollover</dt><dd><b class="nowrap">{pc(roll)}</b><small>{roll == null ? 'Sin dato' : roll >= 100 ? 'Se renovó todo el vencimiento' : 'Se renovó parte del vencimiento'}</small></dd></div>
+  <div class="fig"><dt>Ofertado</dt><dd><b class="nowrap">{mon(off)}</b><small>{L.totalOffers != null ? `${L.totalOffers.toLocaleString('es-AR')} ofertas` : 'Demanda presentada por inversores'}</small></dd></div>
+</dl>
+<p class="status">Fecha de la licitación: {longDate(L.date)}. Los montos están en millones de pesos y se muestran en pesos corrientes (1 billón = un millón de millones).</p>
+
+<section class="block" aria-labelledby="comp-t">
+  <h2 id="comp-t">Qué se emitió</h2>
+  <div class="panel auc-panel" style={`--tc: var(--t-${d.topic})`}>
+    <p class="auc-sub">Adjudicado por tipo de instrumento · licitación del {dmyShort(det.date)}{!d.detailedIsLatest ? ' (la última que informa desglose por instrumento)' : ''}. Total: <b class="nowrap">{mon(typeSum)}</b></p>
+    {types.length === 0 ? <p class="status">La fuente no informa el desglose por instrumento.</p> : (
+    <ul class="comp" aria-label="Composición por tipo de instrumento">
+      {types.map((t) => (
+        <li class="comp-row">
+          <span class="comp-l">{typeLabel(t.type)}</span>
+          <span class="comp-t" aria-hidden="true"><span style={`width:${Math.max(0.6, (t.value / typeMax) * 100).toFixed(1)}%`}></span></span>
+          <span class="comp-v"><b class="nowrap">{mon(t.value)}</b> <span class="muted">· {pc((t.value / typeSum) * 100)}</span></span>
+        </li>
+      ))}
+    </ul>)}
+  </div>
+</section>
+
+<section class="block" aria-labelledby="roll-t">
+  <h2 id="roll-t">Rollover de las últimas {series.length} licitaciones</h2>
+  <div class="panel auc-panel" style={`--tc: var(--t-${d.topic})`}>
+    <p class="auc-sub">Monto adjudicado como porcentaje de lo que vencía. La línea de 100 % marca que se renovó exactamente el vencimiento.</p>
+    <p class="rleg"><i aria-hidden="true"></i>Línea de 100 %: se renovó todo el vencimiento</p>
+    <div class="rchart" data-rchart>
+      <div class="rplot" role="group" aria-label={alt}>
+        {grid.map((g) => <span class={`rgrid${g === 100 ? ' r100' : ''}`} style={`bottom:${(g / top) * 100}%`}><i>{g} %</i></span>)}
+        <ol class="rbars" style={`--n:${series.length}`}>
+          {series.map((r) => {
+            const tip = `${dmyShort(r.date)}: rollover ${pc(r.rolloverPercent)} · adjudicado ${mon(r.totalAdjudicatedARS)} · vencimientos ${mon(r.maturityAmountARS)}`;
+            return <li class="rbar" tabindex="0" data-tip={tip} aria-label={tip}>
+              <span class="rv" aria-hidden="true">{Math.round(r.rolloverPercent)}</span>
+              <span class="rfill" style={`height:${(r.rolloverPercent / top) * 100}%`}></span>
+              <span class="rd" aria-hidden="true"><b>{+r.date.slice(8, 10)}</b>{MES[+r.date.slice(5, 7) - 1]}</span>
+            </li>;
+          })}
+        </ol>
+      </div>
+      <div class="lc-tip rtip" hidden></div>
+    </div>
+    <p class="status">Fechas de {dmyShort(series[0].date)} a {dmyShort(series.at(-1).date)}. Se omiten las licitaciones que la fuente no informa con vencimientos. Pasá el mouse o tocá una barra para ver los montos.</p>
+  </div>
+</section>
+
+<section class="block" aria-labelledby="rec-t">
+  <h2 id="rec-t">Licitaciones recientes</h2>
+  <div class="tbl-scroll tall"><table>
+    <caption class="sr-only">Últimas {d.items.length} licitaciones del Tesoro: montos en millones de pesos y rollover</caption>
+    <thead><tr><th scope="col">Fecha</th><th scope="col">Adjudicado</th><th scope="col">Ofertado</th><th scope="col">Vencimientos</th><th scope="col">Rollover</th></tr></thead>
+    <tbody>{d.items.map((r) => <tr><th scope="row">{dmyShort(r.date)}</th><td>{mon(num(r.totalAdjudicatedARS))}</td><td>{mon(num(r.totalOfferedARS))}</td><td>{mon(num(r.maturityAmountARS))}</td><td>{pc(num(r.rolloverPercent))}</td></tr>)}</tbody>
+  </table></div>
+</section>
+
+<section class="block" aria-labelledby="ver-t">
+  <h2 id="ver-t">Dónde ver el resultado oficial</h2>
+  <ul class="srcs ext-links">
+    {d.officialPage && <li><a href={d.officialPage} rel="noopener">Secretaría de Finanzas: licitaciones de letras y bonos del Tesoro (argentina.gob.ar)</a> <span class="muted">· fuente oficial</span></li>}
+    <li><a href={d.sourceUrl} rel="noopener">licitaciones.ar</a> <span class="muted">· sitio de terceros del que se toman estos datos</span></li>
+  </ul>
+</section>
