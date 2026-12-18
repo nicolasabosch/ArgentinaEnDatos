@@ -31,7 +31,7 @@ Agregá una entrada a `data/catalog.json` y corré `npm run fetch-data`. Campos:
 | Campo | Descripción |
 |---|---|
 | `id`, `title`, `description`, `category` | Identificador (URL: `/datos/<id>`), textos en español, tema del catálogo. |
-| `kind` | `timeseries` o `categorical`. |
+| `kind` | `timeseries`, `categorical` o `pyramid` (pirámide poblacional de dos censos: usa `files` = `{"2010": ..., "2022": ...}` con JSON de filas `{ageGroup, female, male, total}`, `sources[]` y `censusDates`; no se consulta en vivo). |
 | `source` | `datosgobar` (CSV de CKAN, usa `url`), `seriesapi` (API de series, usa `ids`), `bcra` (API de estadísticas monetarias del BCRA, usa `ids` numéricos de variable) o `manual` (usa `file`). |
 | `datasetPage`, `sourceOrg`, `license` | Atribución. Para `datosgobar`, `datasetPage` debe terminar en el *name* del paquete CKAN: de ahí se toma `metadata_modified`. |
 | `dateColumn` | Columna de fecha (por defecto `indice_tiempo`). |
@@ -42,7 +42,7 @@ Agregá una entrada a `data/catalog.json` y corré `npm run fetch-data`. Campos:
 | `chart` | `line` o `bar`. |
 | `featured` | `true` para mostrarlo en Inicio. |
 | `notes` | Aviso que se muestra en la página del dataset. |
-| `topic` | `precios`, `actividad`, `dolar`, `comercio`, `trabajo` o `estado`. |
+| `topic` | `precios`, `actividad`, `dolar`, `comercio`, `trabajo`, `estado` o `poblacion`. |
 | `shortTitle` | Nombre corto para tarjetas. |
 | `goodDirection` | `up`, `down` o `neutral`: qué sentido de variación es "bueno" (colorea la tarjeta; `neutral` = gris). |
 | `whatIs`, `howToRead` | Textos breves de "¿Qué es?" y "¿Cómo leerlo?". |

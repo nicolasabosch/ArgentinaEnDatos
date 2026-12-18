@@ -1374,5 +1374,43 @@
     "hidden": true,
     "shortTitle": "Prueba (carga manual)",
     "goodDirection": "neutral"
+  },
+  {
+    "id": "piramide-poblacional",
+    "title": "Pirámide poblacional: Censo 2010 vs. Censo 2022",
+    "shortTitle": "Población (Censo 2022)",
+    "category": "Población",
+    "topic": "poblacion",
+    "description": "Población por grupo de edad y sexo según los censos nacionales de 2010 y 2022 del INDEC, con la composición por edad y su cambio en 12 años.",
+    "kind": "pyramid",
+    "chart": "pyramid",
+    "source": "manual",
+    "files": {
+      "2010": "data/manual/census-2010.json",
+      "2022": "data/manual/census-2022.json"
+    },
+    "sources": [
+      {
+        "year": 2022,
+        "label": "INDEC, Censo 2022 (Redatam, edad quinquenal)",
+        "url": "https://redatam.indec.gob.ar/binarg/RpWebStats.exe/CrossTab?BASE=CPV2022&ITEM=EDADQUIN&lang=ESP"
+      },
+      {
+        "year": 2010,
+        "label": "INDEC, Censo 2010 (cuadro 2, población por sexo y grupo de edad)",
+        "url": "https://biblioteca.indec.gob.ar/bases/minde/1c2010b2t2.pdf"
+      }
+    ],
+    "sourceOrg": "INDEC",
+    "license": "Datos del INDEC, con atribución de la fuente",
+    "datasetPage": "https://redatam.indec.gob.ar/binarg/RpWebStats.exe/CrossTab?BASE=CPV2022&ITEM=EDADQUIN&lang=ESP",
+    "censusDates": {
+      "2010": "2010-10-27",
+      "2022": "2022-05-18"
+    },
+    "goodDirection": "neutral",
+    "notes": "Datos cerrados del censo (carga manual): no se actualizan hasta el próximo censo. La suma por grupos de edad del Censo 2022 es la de la tabulación de Redatam y puede diferir de la cifra total publicada del censo.",
+    "whatIs": "Muestra cuántas personas hay en cada grupo de edad de cinco años, separadas por sexo, según los dos últimos censos nacionales. La forma de la pirámide dice cómo está compuesta la población: una base ancha indica muchos chicos; una punta más gruesa, más adultos mayores.",
+    "howToRead": "Los varones van a la izquierda y las mujeres a la derecha; las edades suben de abajo hacia arriba. Cada barra es el porcentaje de la población total de ese censo, no la cantidad de personas, para poder comparar 2010 y 2022 aunque la población creció. Las barras llenas son 2022 y el contorno es 2010."
   }
 ]

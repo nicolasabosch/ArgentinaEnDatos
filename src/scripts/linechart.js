@@ -21,8 +21,8 @@ export class LineChart {
   constructor(host, { annotations = [], seriesColor, accent = '#74ACDF', height = null } = {}) {
     Object.assign(this, { host, annotations, seriesColor, accent, fixedH: height, cur: -1, data: null });
     host.classList.add('lc');
-    host.innerHTML = '<p class="lc-unit"></p><svg class="lc-svg" aria-hidden="true"></svg><div class="lc-tip" hidden></div><div class="sr-only" aria-live="polite" data-live></div>';
-    this.svg = host.querySelector('svg'); this.unitEl = host.querySelector('.lc-unit'); this.tip = host.querySelector('.lc-tip'); this.live = host.querySelector('[data-live]');
+    host.innerHTML = '<p class="lc-unit"></p><svg class="lc-svg" aria-hidden="true"></svg><div class="lc-tip" hidden></div><div class="sr-only" aria-live="polite" data-sr></div>';
+    this.svg = host.querySelector('svg'); this.unitEl = host.querySelector('.lc-unit'); this.tip = host.querySelector('.lc-tip'); this.live = host.querySelector('[data-sr]');
     new ResizeObserver(() => this.draw()).observe(host);
     matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => this.draw());
     host.tabIndex = 0;

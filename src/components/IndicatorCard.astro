@@ -1,14 +1,36 @@
 ---
 import Icon from './Icon.astro';
 import Sparkline from './Sparkline.astro';
+import MiniPyramid from './MiniPyramid.astro';
 import { stats, isLive } from '../lib/store.js';
 import { cardModel, ARROW, srDelta } from '../lib/stats.js';
-const { d, size = 's', st = stats(d) } = Astro.props;
+import { fmtParts, fmtDelta, fmtDate } from '../lib/format.js';
+const { d, size = 's' } = Astro.props;
+const isPyr = d.kind === 'pyramid';
+const st = isPyr ? null : (Astro.props.st ?? stats(d));
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 // Mismo modelo que usa el navegador para actualizar la tarjeta con datos en vivo (src/scripts/live.js).
-const m = cardModel(d, st);
+// Pirámide (datos cerrados del censo): total 2022 y cambio vs 2010; sin consulta en vivo ni sparkline de serie.
+const m = isPyr ? null : cardModel(d, st);
+const pyr = isPyr ? { p: fmtParts(d.summary.totals.current, 'personas'), dl: fmtDelta({ kind: 'pct', delta: d.summary.totalChangePct }) } : null;
 const live = isLive(d);
 ---
+{isPyr ? (
+<article class={`card card-${size} tone-neutral`} style={`--tc: var(--t-${d.topic})`} data-big={String(size !== 's')}>
+  <header class="card-h">
+    <span class="ico"><Icon topic={d.topic} size={18} /></span>
+    <h3><a class="stretch" href={`${base}/datos/${d.id}`}>{d.shortTitle}</a></h3>
+  </header>
+  <p class="val"><span class="pre">{pyr.p.pre}</span><span class="num">{pyr.p.num}</span><span class="mag">{pyr.p.mag}{pyr.p.tail}</span></p>
+  <p class="what">Población total · Censo 2022</p>
+  {pyr.dl && (
+    <p class="delta"><span aria-hidden="true">{ARROW[pyr.dl.dir]} {pyr.dl.text} vs 2010</span>
+      <span class="sr-only">{pyr.dl.dir === 'up' ? 'Creció' : 'Cayó'} {pyr.dl.text} respecto del Censo 2010</span></p>
+  )}
+  <MiniPyramid rows={d.rows} big={size !== 's'} />
+  <footer class="card-f"><span>2010 – 2022</span><span>Censo {fmtDate(d.lastDataDate, d.frequency)}</span></footer>
+</article>
+) : (
 <article class={`card card-${size} tone-${m.tone}`} style={`--tc: var(--t-${d.topic})`} data-live={live ? d.id : undefined} data-live-kind={live ? 'card' : undefined} data-big={String(size !== 's')}>
   <header class="card-h">
     <span class="ico"><Icon topic={d.topic} size={18} /></span>
@@ -23,3 +45,4 @@ const live = isLive(d);
   <Sparkline values={m.values} big={size !== 's'} />
   <footer class="card-f"><span>{m.range}</span><span>{m.lastLabel}</span></footer>
 </article>
+)}

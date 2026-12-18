@@ -8,7 +8,8 @@ export function getStaticPaths() { return TOPICS.filter((t) => byTopic(t.slug).l
 const { t } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const ds = byTopic(t.slug).map((d) => ({ d, st: stats(d) }));
-const latest = ds.map(({ d }) => d.lastDataDate).sort().at(-1);
+const latest = ds.filter(({ d }) => d.kind !== 'pyramid').map(({ d }) => d.lastDataDate).sort().at(-1);
+const onlyClosed = ds.every(({ d }) => d.kind === 'pyramid'); // temas sin series en vivo (censos): sin «dato más reciente»
 const others = TOPICS.filter((o) => o.slug !== t.slug && byTopic(o.slug).length);
 ---
 <Base title={t.name} description={t.intro} active={t.slug}>
@@ -19,7 +20,9 @@ const others = TOPICS.filter((o) => o.slug !== t.slug && byTopic(o.slug).length)
         <span class="ico big"><Icon topic={t.slug} size={30} /></span>
         <div><h1>{t.name}</h1><p class="lede">{t.intro}</p></div>
       </div>
-      <p class="meta" data-live-asof data-date={latest} data-ids={ds.map(({ d }) => d.id).join(',')}>{ds.length} {ds.length === 1 ? 'indicador' : 'indicadores'} · dato más reciente: <b>{fmtDate(latest, 'monthly')}</b></p>
+      {onlyClosed
+        ? <p class="meta">{ds.length} {ds.length === 1 ? 'indicador' : 'indicadores'} · datos cerrados de los censos de 2010 y 2022</p>
+        : <p class="meta" data-live-asof data-date={latest} data-ids={ds.map(({ d }) => d.id).join(',')}>{ds.length} {ds.length === 1 ? 'indicador' : 'indicadores'} · dato más reciente: <b>{fmtDate(latest, 'monthly')}</b></p>}
     </div>
   </section>
   <div class="wrap">

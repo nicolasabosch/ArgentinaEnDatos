@@ -4,6 +4,7 @@
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { buildCensusSummary, alignCensuses, rowsOfYear, PYRAMID_COLUMNS } from '../src/lib/pyramid.js';
 import { parseCSV, toNum, SERIES_API, BCRA_API, toBaseRows, timeseriesFields, bcraTable } from '../src/lib/normalize.js';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -70,7 +71,26 @@ function normalizeCategorical(entry, table) {
   return { rows, series: [{ key: entry.valueColumn, label: entry.valueLabel ?? entry.valueColumn, unit: entry.unit ?? '', default: true, derived: false }] };
 }
 
+// Pirámide poblacional: dos censos cerrados (JSON manual con filas {ageGroup, female, male, total}); no hay tabla CSV.
+async function processPyramid(entry) {
+  const read = async (y) => JSON.parse((await readFile(resolve(ROOT, entry.files[y]), 'utf8')).replace(/^\uFEFF/, ''));
+  const [r10, r22] = [await read('2010'), await read('2022')];
+  const rows = alignCensuses(r10, r22);
+  if (!rows.length) throw new Error('censos sin filas');
+  const now = new Date().toISOString();
+  return {
+    id: entry.id, title: entry.title, description: entry.description, category: entry.category, kind: 'pyramid', chart: 'pyramid',
+    featured: !!entry.featured, notes: entry.notes ?? null, source: entry.source, sourceOrg: entry.sourceOrg ?? 'Sin dato', license: entry.license ?? 'Sin dato',
+    datasetPage: entry.datasetPage ?? null, sources: entry.sources ?? [], downloadUrl: null, fetchedAt: now, sourceModified: null, updatedAt: now, updatedIsFetchDate: true,
+    // datos cerrados: la "fecha del dato" es la del último censo
+    frequency: 'census', lastDataDate: entry.censusDates['2022'], firstDataDate: entry.censusDates['2010'], years: [2010, 2022],
+    series: [], columns: PYRAMID_COLUMNS, rows, rowCount: rows.length,
+    summary: buildCensusSummary(rowsOfYear(rows, 2022), rowsOfYear(rows, 2010)),
+  };
+}
+
 async function processEntry(entry) {
+  if (entry.kind === 'pyramid') return processPyramid(entry);
   const table = await loadTable(entry);
   const now = new Date().toISOString();
   const base = {

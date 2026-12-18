@@ -13,5 +13,7 @@ export const TOPICS = [
     icon: '<rect x="2.5" y="7" width="19" height="13" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2M2.5 13h19"/>' },
   { slug: 'estado', name: 'Estado y finanzas', nav: 'Estado', intro: 'Recaudación y cuentas del sector público.',
     icon: '<path d="M3 21h18M5 21V10m4 11V10m6 11V10m4 11V10M12 3 3 8h18Z"/>' },
+  { slug: 'poblacion', name: 'Población', nav: 'Población', intro: 'Cuántos somos y cómo estamos compuestos por edad y sexo, según los censos.',
+    icon: '<circle cx="9" cy="8" r="3.2"/><path d="M3 20v-1.5A4.5 4.5 0 0 1 7.5 14h3a4.5 4.5 0 0 1 4.5 4.5V20"/><path d="M16 4.4a3.2 3.2 0 0 1 0 6.2M18 14.3A4.5 4.5 0 0 1 21 18.5V20"/>' },
 ];
 export const topicBySlug = Object.fromEntries(TOPICS.map((t) => [t.slug, t]));

@@ -5,14 +5,17 @@ const { d } = Astro.props;
 const fetched = d.fetchedAt.slice(0, 10).split('-').reverse().join('/');
 const upd = d.updatedAt.slice(0, 10).split('-').reverse().join('/');
 const live = isLive(d);
+const closed = d.kind === 'pyramid'; // datos cerrados de censo, carga manual
 ---
 <dl class="attrib">
   <div><dt>Fuente</dt><dd>{d.sourceOrg}</dd></div>
-  <div><dt>Dataset</dt><dd>{d.datasetPage ? <a href={d.datasetPage} rel="noopener">{d.datasetPage.replace(/^https?:\/\//, '')}</a> : 'Carga manual (data/manual)'}</dd></div>
+  {closed
+    ? <div><dt>Dataset</dt><dd><ul class="srcs">{d.sources.map((s) => <li>Censo {s.year}: <a href={s.url} rel="noopener">{s.label}</a></li>)}</ul></dd></div>
+    : <div><dt>Dataset</dt><dd>{d.datasetPage ? <a href={d.datasetPage} rel="noopener">{d.datasetPage.replace(/^https?:\/\//, '')}</a> : 'Carga manual (data/manual)'}</dd></div>}
   <div><dt>Licencia</dt><dd>{d.license}</dd></div>
-  <div><dt>Datos</dt><dd>{live
+  <div><dt>Datos</dt><dd>{closed ? 'Datos cerrados del censo (carga manual): no cambian hasta el próximo censo.' : live
     ? <span data-live={d.id} data-live-kind="status">Copia del {fetched}; consultando la API en vivo…</span>
     : `Copia descargada el ${fetched}. Se actualiza cuando se regenera el sitio (esta fuente no permite consultas en vivo desde el navegador).`}</dd></div>
-  {!live && <div><dt>Actualización</dt><dd>{upd}{d.updatedIsFetchDate ? ' (fecha de descarga: la fuente no informa fecha de modificación)' : ' (según la fuente)'}</dd></div>}
-  {d.lastDataDate && <div><dt>Último dato</dt><dd><span data-live={live ? d.id : undefined} data-live-kind="last">{fmtDate(d.lastDataDate, d.frequency)}</span></dd></div>}
+  {!live && !closed && <div><dt>Actualización</dt><dd>{upd}{d.updatedIsFetchDate ? ' (fecha de descarga: la fuente no informa fecha de modificación)' : ' (según la fuente)'}</dd></div>}
+  {d.lastDataDate && !closed && <div><dt>Último dato</dt><dd><span data-live={live ? d.id : undefined} data-live-kind="last">{fmtDate(d.lastDataDate, d.frequency)}</span></dd></div>}
 </dl>

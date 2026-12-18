@@ -15,8 +15,14 @@ const related = byTopic(d.topic).filter((x) => x.id !== d.id).slice(0, 3);
 const arrow = { up: '▲', down: '▼', flat: '■' };
 const mk = (key, ch, title, label) => { const f = fmtDelta(ch); return f && { key, f, title, label, tone: st.tone(ch) }; };
 const live = isLive(d);
+const isPyr = d.kind === 'pyramid';
 const pp = st?.mom?.kind === 'pp' || st?.mom?.kind === 'abs';
 const figs = st ? [mk('mom', st.mom, 'Variación vs período anterior', 'vs ' + st.prevLabel), st.yoy && mk('yoy', st.yoy, pp ? 'Cambio frente a hace un año' : 'Variación interanual', 'vs ' + st.yoyLabel)].filter(Boolean) : [];
+// Pirámide (censos): cifras de resumen en lugar de las de serie temporal
+const sm = isPyr ? d.summary : null;
+const nf = (x, n = 1) => x.toLocaleString('es-AR', { minimumFractionDigits: n, maximumFractionDigits: n });
+const int = (x) => x.toLocaleString('es-AR');
+const pyrFigs = isPyr ? [['children', '0 a 14 años'], ['workingAge', '15 a 64 años'], ['older', '65 años o más'], ['olderFemale', 'Mujeres entre los 65 o más']].map(([k, label]) => { const s = sm.shares[k]; return { label, val: s.current, prev: s.previous, delta: s.delta, dir: Math.abs(s.delta) < 0.05 ? 'flat' : s.delta > 0 ? 'up' : 'down' }; }) : [];
 const cfg = { annotations: d.annotations, topic: d.topic, plain: d.topic === 'trabajo' };
 ---
 <Base title={d.title} description={d.whatIs ?? d.description} active={d.topic}>
@@ -25,12 +31,20 @@ const cfg = { annotations: d.annotations, topic: d.topic, plain: d.topic === 'tr
       <nav class="crumbs" aria-label="Migas de pan"><ol><li><a href={`${base}/`}>Inicio</a></li><li><a href={`${base}/tema/${d.topic}`}>{t.name}</a></li><li aria-current="page">{d.shortTitle}</li></ol></nav>
       <p class="chip"><Icon topic={d.topic} size={16} />{t.name}</p>
       <h1>{d.title}</h1>
-      <p class="meta">Último dato: <b data-live={live ? d.id : undefined} data-live-kind="last">{fmtDate(d.lastDataDate, d.frequency)}</b> · {FREQ_LABEL[d.frequency]} · Fuente: {d.sourceOrg}</p>
+      {isPyr
+        ? <p class="meta">Censos 2010 y 2022 · Datos cerrados (carga manual) · Fuente: {d.sourceOrg}</p>
+        : <p class="meta">Último dato: <b data-live={live ? d.id : undefined} data-live-kind="last">{fmtDate(d.lastDataDate, d.frequency)}</b> · {FREQ_LABEL[d.frequency]} · Fuente: {d.sourceOrg}</p>}
       {live && <p class="live-status" data-live={d.id} data-live-kind="status">Consultando datos en vivo…</p>}
     </div>
   </section>
   <div class="wrap" data-page style={`--tc: var(--t-${d.topic})`}>
     {d.historical && <p class="warn" role="note"><strong>Serie histórica.</strong> {d.notes ?? 'Dejó de actualizarse: sus datos terminan en ' + fmtDate(d.lastDataDate, d.frequency) + '.'}</p>}
+    {isPyr && (
+      <dl class="figs">
+        <div class="fig fig-main"><dt>Población total · Censo 2022</dt><dd><b class="nowrap">{int(sm.totals.current)}</b><small>{sm.totals.delta >= 0 ? '+' : '−'}{int(Math.abs(sm.totals.delta))} personas ({sm.totalChangePct >= 0 ? '+' : '−'}{nf(Math.abs(sm.totalChangePct))} %) vs {int(sm.totals.previous)} en 2010</small></dd></div>
+        {pyrFigs.map((f) => <div class="fig"><dt>{f.label}</dt><dd><b class="nowrap">{nf(f.val)} %</b><small><span aria-hidden="true">{arrow[f.dir]} {nf(Math.abs(f.delta))} pp</span><span class="sr-only">{f.dir === 'flat' ? 'Sin cambios' : (f.dir === 'up' ? 'Subió' : 'Bajó') + ' ' + nf(Math.abs(f.delta)) + ' puntos porcentuales'}</span> vs {nf(f.prev)} % en 2010</small></dd></div>)}
+      </dl>
+    )}
     {st && (
       <dl class="figs" data-live={live ? d.id : undefined} data-live-kind="figs">
         <div class="fig fig-main" data-fig="last"><dt>Último valor · {fmtDate(st.last[0], st.freq)}</dt><dd><b class="nowrap">{fmtValue(st.last[1], st.series.unit)}</b><small>{st.series.label}{d.monthlyRows ? (d.monthlyAggregate === 'last' ? ' (último dato del mes)' : ' (prom. mensual)') : ''}</small></dd></div>
@@ -40,6 +54,27 @@ const cfg = { annotations: d.annotations, topic: d.topic, plain: d.topic === 'tr
       </dl>
     )}
 
+    {isPyr ? (
+    <section class="panel pyr-app" aria-label="Pirámide poblacional y controles" data-pyramid={JSON.stringify({ id: d.id, rows: d.rows, summary: sm })}>
+      <div data-controls class="controls"></div>
+      <div data-legend class="legend pyr-legend"></div>
+      <div data-chart class="chart pyr-chart"></div>
+      <p data-status class="status" role="status" aria-live="polite">Cargando gráfico…</p>
+      <details class="table-view"><summary>Ver como tabla</summary>
+        <div class="tbl-scroll"><table>
+          <caption class="sr-only">Población por grupo de edad y sexo, Censo 2010 y Censo 2022</caption>
+          <thead><tr><th scope="col" rowspan="2">Edad</th><th scope="colgroup" colspan="3">Censo 2010</th><th scope="colgroup" colspan="3">Censo 2022</th></tr>
+            <tr><th scope="col">Varones</th><th scope="col">Mujeres</th><th scope="col">Total</th><th scope="col">Varones</th><th scope="col">Mujeres</th><th scope="col">Total</th></tr></thead>
+          <tbody>{[...d.rows].reverse().map((r) => <tr><th scope="row">{r[0]}</th>{[2, 1, 3, 5, 4, 6].map((k) => <td>{r[k] == null ? 'sin dato' : int(r[k])}</td>)}</tr>)}</tbody>
+          <tfoot><tr><th scope="row">Total</th><td>{int(d.rows.reduce((s, r) => s + (r[2] ?? 0), 0))}</td><td>{int(d.rows.reduce((s, r) => s + (r[1] ?? 0), 0))}</td><td>{int(sm.totals.previous)}</td><td>{int(d.rows.reduce((s, r) => s + (r[5] ?? 0), 0))}</td><td>{int(d.rows.reduce((s, r) => s + (r[4] ?? 0), 0))}</td><td>{int(sm.totals.current)}</td></tr></tfoot>
+        </table></div>
+      </details>
+      <div class="actions">
+        <button class="btn" data-dl-csv type="button">Descargar CSV</button>
+        <button class="btn ghost" data-dl-json type="button">Descargar JSON</button>
+      </div>
+    </section>
+    ) : (
     <section class="panel chart-app" aria-label="Gráfico y controles" data-id={d.id} data-config={JSON.stringify(cfg)}>
       <div data-controls class="controls"></div>
       <div data-legend class="legend" role="group" aria-label="Series visibles" hidden></div>
@@ -53,6 +88,7 @@ const cfg = { annotations: d.annotations, topic: d.topic, plain: d.topic === 'tr
         <button class="btn ghost" data-dl-json type="button">Descargar JSON</button>
       </div>
     </section>
+    )}
 
     {(d.whatIs || d.howToRead) && (
       <section class="explain" aria-label="Cómo entender este indicador">
@@ -76,6 +112,8 @@ const cfg = { annotations: d.annotations, topic: d.topic, plain: d.topic === 'tr
   </div>
   <script>
     import { initChartApp } from '../../scripts/detail.js';
+    import { initPyramid } from '../../scripts/pyramid.js';
     document.querySelectorAll('.chart-app').forEach((el) => initChartApp(el));
+    document.querySelectorAll('.pyr-app').forEach((el) => initPyramid(el));
   </script>
 </Base>

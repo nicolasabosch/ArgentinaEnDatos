@@ -1,0 +1,20 @@
+---
+// Pirámide miniatura para la tarjeta (sin ejes): barras de 2022 como % de la población de ese censo. Decorativa (aria-hidden).
+const { rows = [], big = false } = Astro.props;
+const W = 200, H = big ? 72 : 52, cx = W / 2, gap = 1.4, n = rows.length;
+const t10 = rows.reduce((s, r) => s + (r[3] ?? 0), 0), t22 = rows.reduce((s, r) => s + (r[6] ?? 0), 0);
+const maxPct = Math.max(1, ...rows.flatMap((r) => [r[1], r[2]].map((v) => ((v ?? 0) / t10) * 100).concat([r[4], r[5]].map((v) => ((v ?? 0) / t22) * 100))));
+const half = cx - 4, rh = H / n;
+const w = (v, t) => (v == null || !t ? 0 : (v / t) * 100 / maxPct * half);
+const bars = rows.map((r, i) => { const y = H - (i + 1) * rh + gap / 2, h = rh - gap; return { y, h, m22: w(r[5], t22), f22: w(r[4], t22), m10: w(r[2], t10), f10: w(r[1], t10) }; });
+---
+<div class={`spark pyr-mini ${big ? 'spark-big' : ''}`} aria-hidden="true">
+  <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" focusable="false">
+    {bars.map((b) => (
+      <>
+        <rect x={cx - 1 - b.m22} y={b.y} width={b.m22} height={b.h} fill="var(--tc)" opacity=".85" />
+        <rect x={cx + 1} y={b.y} width={b.f22} height={b.h} fill="var(--tc)" opacity=".85" />
+      </>
+    ))}
+  </svg>
+</div>

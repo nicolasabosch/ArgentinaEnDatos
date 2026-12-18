@@ -2,13 +2,13 @@
 const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 const MESES_LARGO = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 
-export const FREQ_LABEL = { daily: 'Diaria', weekly: 'Semanal', monthly: 'Mensual', quarterly: 'Trimestral', semiannual: 'Semestral', annual: 'Anual', irregular: 'Irregular' };
+export const FREQ_LABEL = { daily: 'Diaria', weekly: 'Semanal', monthly: 'Mensual', quarterly: 'Trimestral', semiannual: 'Semestral', annual: 'Anual', irregular: 'Irregular', census: 'Censal (cada 10 años)' };
 export const mesLargo = (m) => MESES_LARGO[m - 1];
 
 export function fmtDate(iso, freq) {
   if (!iso) return '—';
   const y = iso.slice(0, 4), m = +iso.slice(5, 7), d = +iso.slice(8, 10);
-  if (freq === 'annual') return y;
+  if (freq === 'annual' || freq === 'census') return y;
   if (freq === 'quarterly') return `T${Math.floor((m - 1) / 3) + 1} ${y}`;
   // semestral: la fecha del dato es el mes siguiente al cierre del semestre (ene = 2.º semestre del año anterior, jul = 1.º); otras fechas semestrales (p. ej. EPH puntual) se muestran por mes
   if (freq === 'semiannual' && (m === 1 || m === 7)) return m <= 6 ? `2S ${+y - 1}` : `1S ${y}`;
@@ -34,6 +34,8 @@ export function fmtParts(v, unit = '', precise = false) {
   if (v == null || Number.isNaN(v)) return { pre: '', num: '—', mag: '', tail: '' };
   const neg = v < 0 ? '−' : '', a = Math.abs(v), u = unit.toLowerCase();
   if (unit === '%') return { pre: neg, num: nf(a, precise ? 2 : 1), mag: '', tail: ' %' };
+  // población: compacta en millones (45,6 M); exacta en tooltips y tablas
+  if (u === 'personas') return a >= 1e6 && !precise ? { pre: neg, num: nf(a / 1e6, 1), mag: ' M', tail: '' } : { pre: neg, num: nf(a, 0), mag: '', tail: '' };
   if (u === 'pesos por usd') return { pre: neg, num: nf(a, precise ? 2 : adaptive(a)), mag: '', tail: ' $/USD', axisTail: '' };
   if (u === 'millones usd') {
     if (a >= 1e6) return { pre: neg + 'US$ ', num: nf(a / 1e6, 1), mag: ' bill.', tail: '' };

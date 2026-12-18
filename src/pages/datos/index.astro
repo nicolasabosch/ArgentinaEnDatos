@@ -6,7 +6,7 @@ import { fmtDate, fmtParts, FREQ_LABEL } from '../../lib/format.js';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const all = loadDatasets().map((d) => ({ d, st: stats(d) }));
 const current = all.filter(({ d }) => !d.historical), hist = all.filter(({ d }) => d.historical);
-const row = ({ d, st }) => { const t = topicBySlug[d.topic], p = st ? fmtParts(st.last[1], st.series.unit) : null; return { d, st, t, p }; };
+const row = ({ d, st }) => { const t = topicBySlug[d.topic], p = st ? fmtParts(st.last[1], st.series.unit) : d.kind === 'pyramid' ? fmtParts(d.summary.totals.current, 'personas') : null; return { d, st, t, p }; };
 ---
 <Base title="Todos los datos" description="Todos los indicadores del sitio: filtrá por tema o buscá por nombre." active="datos">
   <section class="page-head">
