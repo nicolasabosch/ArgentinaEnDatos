@@ -1,14 +1,18 @@
 ---
 import { fmtDate } from '../lib/format.js';
+import { isLive } from '../lib/store.js';
 const { d } = Astro.props;
 const fetched = d.fetchedAt.slice(0, 10).split('-').reverse().join('/');
 const upd = d.updatedAt.slice(0, 10).split('-').reverse().join('/');
+const live = isLive(d);
 ---
 <dl class="attrib">
   <div><dt>Fuente</dt><dd>{d.sourceOrg}</dd></div>
   <div><dt>Dataset</dt><dd>{d.datasetPage ? <a href={d.datasetPage} rel="noopener">{d.datasetPage.replace(/^https?:\/\//, '')}</a> : 'Carga manual (data/manual)'}</dd></div>
   <div><dt>Licencia</dt><dd>{d.license}</dd></div>
-  <div><dt>Actualización</dt><dd>{upd}{d.updatedIsFetchDate ? ' (fecha de descarga: la fuente no informa fecha de modificación)' : ' (según la fuente)'}</dd></div>
-  {d.lastDataDate && <div><dt>Último dato</dt><dd>{fmtDate(d.lastDataDate, d.frequency)}</dd></div>}
-  <div><dt>Descargado</dt><dd>{fetched}</dd></div>
+  <div><dt>Datos</dt><dd>{live
+    ? <span data-live={d.id} data-live-kind="status">Copia del {fetched}; consultando la API en vivo…</span>
+    : `Copia descargada el ${fetched}. Se actualiza cuando se regenera el sitio (esta fuente no permite consultas en vivo desde el navegador).`}</dd></div>
+  {!live && <div><dt>Actualización</dt><dd>{upd}{d.updatedIsFetchDate ? ' (fecha de descarga: la fuente no informa fecha de modificación)' : ' (según la fuente)'}</dd></div>}
+  {d.lastDataDate && <div><dt>Último dato</dt><dd><span data-live={live ? d.id : undefined} data-live-kind="last">{fmtDate(d.lastDataDate, d.frequency)}</span></dd></div>}
 </dl>

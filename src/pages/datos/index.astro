@@ -1,7 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import Icon from '../../components/Icon.astro';
-import { loadDatasets, stats, TOPICS, topicBySlug } from '../../lib/store.js';
+import { loadDatasets, stats, isLive, TOPICS, topicBySlug } from '../../lib/store.js';
 import { fmtDate, fmtParts, FREQ_LABEL } from '../../lib/format.js';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const all = loadDatasets().map((d) => ({ d, st: stats(d) }));
@@ -33,7 +33,7 @@ const row = ({ d, st }) => { const t = topicBySlug[d.topic], p = st ? fmtParts(s
           <span class="ico"><Icon topic={d.topic} size={18} /></span>
           <div class="dmain"><h3><a class="stretch" href={`${base}/datos/${d.id}`}>{d.title}</a></h3>
             <p class="dmeta"><span class="tag">{t.name}</span> {FREQ_LABEL[d.frequency]} · {d.sourceOrg}</p></div>
-          <div class="dval">{p && <b class="nowrap">{p.pre}{p.num}{p.mag}{p.tail}</b>}<small>{fmtDate(d.lastDataDate, d.frequency)}</small></div>
+          <div class="dval" data-live={isLive(d) ? d.id : undefined} data-live-kind="row">{p && <b class="nowrap">{p.pre}{p.num}{p.mag}{p.tail}</b>}<small>{fmtDate(d.lastDataDate, d.frequency)}</small></div>
         </li>
       ))}
     </ul>

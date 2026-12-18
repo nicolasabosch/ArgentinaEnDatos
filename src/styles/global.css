@@ -286,3 +286,10 @@ footer.site { margin-top: clamp(3rem, 7vw, 5.5rem); background: var(--bg-soft); 
 .foot ul { list-style: none; padding: 0; margin: 0; display: grid; gap: .2rem; } .foot li a { display: inline-block; padding: .25rem 0; }
 @media (max-width: 760px) { .foot { grid-template-columns: 1fr 1fr; } .foot > :first-child { grid-column: 1 / -1; } }
 @media (forced-colors: active) { .lc-svg path { forced-color-adjust: none; } }
+
+/* Estado de los datos en vivo (src/scripts/live.js) */
+.live-status { display: inline-flex; align-items: center; gap: .45em; margin: .35rem 0 0; font-size: .875rem; color: var(--muted); }
+.live-status::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--muted); flex: none; }
+.live-status.is-live { color: var(--ink-2); }
+.live-status.is-live::before { background: var(--good); box-shadow: 0 0 0 3px color-mix(in srgb, var(--good) 25%, transparent); }
+.card.is-live .card-f > span:last-child::after { content: " · en vivo"; color: var(--good); }

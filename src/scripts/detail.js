@@ -1,6 +1,7 @@
 // Gráfico interactivo de un indicador (detalle e indicador estrella del inicio). Texto en español.
 import { LineChart } from './linechart.js';
 import { fmtDate, fmtValue, unitLabel } from '../lib/format.js';
+import { getData } from './live.js';
 
 const $ = (root, sel) => root.querySelector(sel);
 const MAX_TABLE_ROWS = 400;
@@ -9,11 +10,9 @@ export async function initChartApp(root) {
   const status = $(root, '[data-status]'), host = $(root, '[data-chart]');
   const cfg = JSON.parse(root.dataset.config || '{}');
   let d;
-  try {
-    const res = await fetch(root.dataset.src);
-    if (!res.ok) throw new Error('HTTP ' + res.status);
-    d = await res.json();
-  } catch (e) { if (status) status.textContent = 'No se pudieron cargar los datos (' + e.message + ').'; return; }
+  // Snapshot + tramo en vivo de la API de series cuando corresponde (ver live.js); si la API falla, queda el snapshot.
+  try { ({ d } = await getData(root.dataset.id)); }
+  catch (e) { if (status) status.textContent = 'No se pudieron cargar los datos (' + e.message + ').'; return; }
 
   const isCat = d.kind === 'categorical';
   if (isCat) return renderBars(root, d);
@@ -123,6 +122,10 @@ export async function initChartApp(root) {
     const lines = [head.map(esc).join(','), ...d.rows.map((r) => r.map((v) => (v == null ? '' : esc(v))).join(','))];
     const blob = new Blob(['\uFEFF' + lines.join('\r\n') + '\r\n'], { type: 'text/csv;charset=utf-8' });
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = d.id + '.csv'; a.click(); URL.revokeObjectURL(a.href);
+  });
+  $(root, '[data-dl-json]')?.addEventListener('click', () => {
+    const blob = new Blob([JSON.stringify(d)], { type: 'application/json' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = d.id + '.json'; a.click(); URL.revokeObjectURL(a.href);
   });
   buildControls(); buildLegend(); render();
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => setTimeout(render, 0));

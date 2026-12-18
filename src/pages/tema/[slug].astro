@@ -19,7 +19,7 @@ const others = TOPICS.filter((o) => o.slug !== t.slug && byTopic(o.slug).length)
         <span class="ico big"><Icon topic={t.slug} size={30} /></span>
         <div><h1>{t.name}</h1><p class="lede">{t.intro}</p></div>
       </div>
-      <p class="meta">{ds.length} {ds.length === 1 ? 'indicador' : 'indicadores'} · dato más reciente: {fmtDate(latest, 'monthly')}</p>
+      <p class="meta" data-live-asof data-date={latest} data-ids={ds.map(({ d }) => d.id).join(',')}>{ds.length} {ds.length === 1 ? 'indicador' : 'indicadores'} · dato más reciente: <b>{fmtDate(latest, 'monthly')}</b></p>
     </div>
   </section>
   <div class="wrap">

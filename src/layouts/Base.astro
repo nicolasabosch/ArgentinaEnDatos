@@ -5,11 +5,14 @@ import '../styles/global.css';
 import Logo from '../components/Logo.astro';
 import Icon from '../components/Icon.astro';
 import { TOPICS } from '../lib/topics.js';
+import { liveSpecs } from '../lib/store.js';
 const { title = 'ArgentinaEnDatos', description = 'Los indicadores de la economía argentina, claros y con su fuente.', active = '' } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+// Fichas de las series que se consultan en vivo (ver src/scripts/live.js). '<' escapado para no cerrar el <script>.
+const specsJSON = JSON.stringify(liveSpecs()).replace(/</g, '\\u003c');
 ---
 <!doctype html>
-<html lang="es">
+<html lang="es" data-base={base}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -56,6 +59,11 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
         </nav>
       </div>
     </footer>
+    <script type="application/json" id="live-specs" set:html={specsJSON}></script>
+    <script>
+      import { hydrateAll } from '../scripts/live.js';
+      hydrateAll();
+    </script>
     <script>
       const btn = document.querySelector('.menu-btn'), hdr = document.querySelector('header.site');
       const set = (o) => { hdr.dataset.open = String(o); btn.setAttribute('aria-expanded', String(o)); };

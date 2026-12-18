@@ -23,7 +23,7 @@ const cfg = { annotations: ipc.annotations, series: ist.idx, unit: '%', single: 
         <p class="eyebrow">Datos abiertos del Estado argentino</p>
         <h1>La economía argentina, <span class="hl">hoy</span></h1>
         <p class="lede">Inflación, actividad, dólar, empleo y comercio en un solo lugar: cada número con su gráfico, qué significa y quién lo publica.</p>
-        <p class="asof"><span class="pulse" aria-hidden="true"></span>Último dato publicado: <b>{fmtDate(latest, 'monthly')}</b></p>
+        <p class="asof" data-live-asof data-date={latest} data-ids={['ipc', ...bento.map((x) => x.d.id)].join(',')}><span class="pulse" aria-hidden="true"></span>Último dato publicado: <b>{fmtDate(latest, 'monthly')}</b></p>
       </div>
       <svg class="sun" viewBox="0 0 200 200" aria-hidden="true" focusable="false">
         <g stroke="var(--sun)" stroke-width="3" stroke-linecap="round" opacity=".9">
@@ -35,14 +35,14 @@ const cfg = { annotations: ipc.annotations, series: ist.idx, unit: '%', single: 
   </section>
 
   <div class="wrap">
-    <section class="star chart-app" data-page aria-labelledby="star-t" style="--tc: var(--t-precios)" data-src={`${base}/data/ipc.json`} data-config={JSON.stringify(cfg)}>
+    <section class="star chart-app" data-page aria-labelledby="star-t" style="--tc: var(--t-precios)" data-id="ipc" data-live="ipc" data-live-kind="star" data-config={JSON.stringify(cfg)}>
       <div class="star-info">
         <p class="chip"><Icon topic="precios" size={16} />Precios</p>
         <h2 id="star-t">Inflación interanual</h2>
-        <p class="what">Cuánto subieron los precios al consumidor frente al mismo mes del año anterior · {fmtDate(ist.last[0], 'monthly')}</p>
+        <p class="what">Cuánto subieron los precios al consumidor frente al mismo mes del año anterior · <span data-star-date>{fmtDate(ist.last[0], 'monthly')}</span></p>
         <p class="bigval"><span class="num">{ip.num}</span><span class="mag">{ip.tail}</span></p>
         {idl && <p class={`delta tone-${ist.tone(ist.mom)}`}><span aria-hidden="true">{arrow[idl.dir]} {idl.text} vs {ist.prevLabel}</span><span class="sr-only">{idl.dir === 'down' ? 'bajó' : idl.dir === 'up' ? 'subió' : 'sin cambios'} {idl.text.replace('pp', 'puntos porcentuales')} respecto de {ist.prevLabel}</span></p>}
-        {mom && <p class="aside">Variación mensual en {fmtDate(mom[0], 'monthly')}: <b>{fmtParts(mom[3], '%').num} %</b></p>}
+        {mom && <p class="aside" data-star-mom>Variación mensual en {fmtDate(mom[0], 'monthly')}: <b>{fmtParts(mom[3], '%').num} %</b></p>}
         <a class="btn" href={`${base}/datos/ipc`}>Ver el indicador completo <span aria-hidden="true">→</span></a>
       </div>
       <div class="star-chart">
@@ -78,7 +78,7 @@ const cfg = { annotations: ipc.annotations, series: ist.idx, unit: '%', single: 
 
     <section class="strip" aria-labelledby="que-t">
       <h2 id="que-t">Qué es este sitio</h2>
-      <p>Argentina en Datos junta series oficiales de <a href="https://datos.gob.ar">datos.gob.ar</a> —INDEC, BCRA y otros organismos— y las muestra con gráficos claros. Los datos son copias descargadas, no consultas en vivo; cada indicador indica fuente, fecha y licencia (CC BY 4.0).</p>
+      <p>Argentina en Datos junta series oficiales de <a href="https://datos.gob.ar">datos.gob.ar</a> —INDEC, BCRA y otros organismos— y las muestra con gráficos claros. Los indicadores de la API de series de datos.gob.ar (inflación, actividad, dólar, reservas, empleo, recaudación y más) se consultan en vivo al abrir la página; el resto son copias que se actualizan al regenerar el sitio. Cada indicador indica fuente, fecha y licencia (CC BY 4.0).</p>
       <p><a href={`${base}/acerca`}>Más sobre el sitio y cómo se calculan los datos →</a></p>
     </section>
   </div>

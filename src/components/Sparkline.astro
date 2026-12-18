@@ -1,16 +1,9 @@
 ---
 // Mini gráfico con contexto: área suave, línea y punto marcado en el último valor (el rango de fechas va debajo, en la tarjeta).
+// La geometría es compartida con el navegador (src/lib/stats.js), que la recalcula con los datos en vivo.
+import { sparkGeometry } from '../lib/stats.js';
 const { values = [], big = false } = Astro.props;
-const v = values.filter((x) => x != null);
-const W = 200, H = big ? 72 : 52, P = 4;
-let line = '', area = '', dot = null;
-if (v.length > 1) {
-  const min = Math.min(...v), max = Math.max(...v), span = max - min || 1;
-  const pts = v.map((x, i) => [P + (i / (v.length - 1)) * (W - 2 * P), P + (1 - (x - min) / span) * (H - 2 * P)]);
-  line = pts.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(1)},${y.toFixed(1)}`).join('');
-  area = `${line}L${pts.at(-1)[0].toFixed(1)},${H}L${pts[0][0].toFixed(1)},${H}Z`;
-  const [lx, ly] = pts.at(-1); dot = { x: (lx / W) * 100, y: (ly / H) * 100 };
-}
+const { W, H, line, area, dot } = sparkGeometry(values, big);
 ---
 <div class={`spark ${big ? 'spark-big' : ''}`} aria-hidden="true">
   <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" focusable="false">

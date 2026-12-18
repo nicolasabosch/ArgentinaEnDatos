@@ -3,7 +3,7 @@ import Base from '../../layouts/Base.astro';
 import Icon from '../../components/Icon.astro';
 import Attribution from '../../components/Attribution.astro';
 import IndicatorCard from '../../components/IndicatorCard.astro';
-import { loadDatasets, byTopic, stats } from '../../lib/store.js';
+import { loadDatasets, byTopic, stats, isLive } from '../../lib/store.js';
 import { fmtDate, fmtValue, fmtDelta, FREQ_LABEL } from '../../lib/format.js';
 import { topicBySlug } from '../../lib/topics.js';
 export function getStaticPaths() { return loadDatasets().map((d) => ({ params: { id: d.id }, props: { d } })); }
@@ -13,9 +13,10 @@ const t = topicBySlug[d.topic];
 const st = stats(d);
 const related = byTopic(d.topic).filter((x) => x.id !== d.id).slice(0, 3);
 const arrow = { up: '▲', down: '▼', flat: '■' };
-const mk = (ch, title, label) => { const f = fmtDelta(ch); return f && { f, title, label, tone: st.tone(ch) }; };
+const mk = (key, ch, title, label) => { const f = fmtDelta(ch); return f && { key, f, title, label, tone: st.tone(ch) }; };
+const live = isLive(d);
 const pp = st?.mom?.kind === 'pp' || st?.mom?.kind === 'abs';
-const figs = st ? [mk(st.mom, 'Variación vs período anterior', 'vs ' + st.prevLabel), st.yoy && mk(st.yoy, pp ? 'Cambio frente a hace un año' : 'Variación interanual', 'vs ' + st.yoyLabel)].filter(Boolean) : [];
+const figs = st ? [mk('mom', st.mom, 'Variación vs período anterior', 'vs ' + st.prevLabel), st.yoy && mk('yoy', st.yoy, pp ? 'Cambio frente a hace un año' : 'Variación interanual', 'vs ' + st.yoyLabel)].filter(Boolean) : [];
 const cfg = { annotations: d.annotations, topic: d.topic, plain: d.topic === 'trabajo' };
 ---
 <Base title={d.title} description={d.whatIs ?? d.description} active={d.topic}>
@@ -24,21 +25,22 @@ const cfg = { annotations: d.annotations, topic: d.topic, plain: d.topic === 'tr
       <nav class="crumbs" aria-label="Migas de pan"><ol><li><a href={`${base}/`}>Inicio</a></li><li><a href={`${base}/tema/${d.topic}`}>{t.name}</a></li><li aria-current="page">{d.shortTitle}</li></ol></nav>
       <p class="chip"><Icon topic={d.topic} size={16} />{t.name}</p>
       <h1>{d.title}</h1>
-      <p class="meta">Último dato: <b>{fmtDate(d.lastDataDate, d.frequency)}</b> · {FREQ_LABEL[d.frequency]} · Fuente: {d.sourceOrg}</p>
+      <p class="meta">Último dato: <b data-live={live ? d.id : undefined} data-live-kind="last">{fmtDate(d.lastDataDate, d.frequency)}</b> · {FREQ_LABEL[d.frequency]} · Fuente: {d.sourceOrg}</p>
+      {live && <p class="live-status" data-live={d.id} data-live-kind="status">Consultando datos en vivo…</p>}
     </div>
   </section>
   <div class="wrap" data-page style={`--tc: var(--t-${d.topic})`}>
     {d.historical && <p class="warn" role="note"><strong>Serie histórica.</strong> {d.notes ?? 'Dejó de actualizarse: sus datos terminan en ' + fmtDate(d.lastDataDate, d.frequency) + '.'}</p>}
     {st && (
-      <dl class="figs">
-        <div class="fig fig-main"><dt>Último valor · {fmtDate(st.last[0], st.freq)}</dt><dd><b class="nowrap">{fmtValue(st.last[1], st.series.unit)}</b><small>{st.series.label}{d.monthlyRows ? ' (prom. mensual)' : ''}</small></dd></div>
-        {figs.map(({ f, title, label, tone }) => <div class={`fig tone-${tone}`}><dt>{title}</dt><dd><b class="delta nowrap"><span aria-hidden="true">{arrow[f.dir]}</span> {f.text}</b><small>{label}</small></dd></div>)}
+      <dl class="figs" data-live={live ? d.id : undefined} data-live-kind="figs">
+        <div class="fig fig-main" data-fig="last"><dt>Último valor · {fmtDate(st.last[0], st.freq)}</dt><dd><b class="nowrap">{fmtValue(st.last[1], st.series.unit)}</b><small>{st.series.label}{d.monthlyRows ? ' (prom. mensual)' : ''}</small></dd></div>
+        {figs.map(({ key, f, title, label, tone }) => <div class={`fig tone-${tone}`} data-fig={key}><dt>{title}</dt><dd><b class="delta nowrap"><span aria-hidden="true">{arrow[f.dir]}</span> {f.text}</b><small>{label}</small></dd></div>)}
         <div class="fig" data-fig="max"><dt>Máximo del rango</dt><dd><b class="nowrap">{fmtValue(st.max[1], st.series.unit)}</b><small>{fmtDate(st.max[0], st.freq)}</small></dd></div>
         <div class="fig" data-fig="min"><dt>Mínimo del rango</dt><dd><b class="nowrap">{fmtValue(st.min[1], st.series.unit)}</b><small>{fmtDate(st.min[0], st.freq)}</small></dd></div>
       </dl>
     )}
 
-    <section class="panel chart-app" aria-label="Gráfico y controles" data-src={`${base}/data/${d.id}.json`} data-config={JSON.stringify(cfg)}>
+    <section class="panel chart-app" aria-label="Gráfico y controles" data-id={d.id} data-config={JSON.stringify(cfg)}>
       <div data-controls class="controls"></div>
       <div data-legend class="legend" role="group" aria-label="Series visibles" hidden></div>
       <div data-chart class="chart"></div>
@@ -48,7 +50,7 @@ const cfg = { annotations: d.annotations, topic: d.topic, plain: d.topic === 'tr
       <details class="table-view"><summary>Ver como tabla</summary><div class="tbl-scroll"><table data-table></table></div><p class="status" data-table-note></p></details>
       <div class="actions">
         <button class="btn" data-dl-csv type="button">Descargar CSV</button>
-        <a class="btn ghost" href={`${base}/data/${d.id}.json`} download={`${d.id}.json`}>Descargar JSON</a>
+        <button class="btn ghost" data-dl-json type="button">Descargar JSON</button>
       </div>
     </section>
 

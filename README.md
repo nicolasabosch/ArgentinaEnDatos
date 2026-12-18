@@ -1,6 +1,6 @@
 # ArgentinaEnDatos
 
-Sitio en español (Astro, estático) que muestra datos abiertos del gobierno argentino (datos.gob.ar) y datos cargados a mano. Los datos **no se piden desde el navegador**: `scripts/fetch-data.mjs` descarga, normaliza y guarda snapshots en `public/data/<id>.json`, y el sitio sólo lee esos archivos.
+Sitio en español (Astro, estático) que muestra datos abiertos del gobierno argentino (datos.gob.ar) y datos cargados a mano. `scripts/fetch-data.mjs` descarga, normaliza y guarda snapshots en `public/data/<id>.json`. Además, los indicadores de la **API de series** (`source: "seriesapi"`) se **consultan en vivo desde el navegador** (ver «Datos en vivo»); el resto (CSV de CKAN y manuales) se muestran desde el snapshot.
 
 ## Cómo correrlo
 
@@ -17,7 +17,10 @@ Requiere Node 22+ (probado con Node 24). Si agregás o quitás datasets con el s
 
 - `data/catalog.json`: única fuente de verdad. Una entrada = un dataset.
 - `data/manual/*.csv`: datos cargados a mano.
-- `scripts/fetch-data.mjs`: descarga + normalizador.
+- `scripts/fetch-data.mjs`: descarga y escritura de snapshots.
+- `src/lib/normalize.js`: normalizador compartido entre el script (Node) y el navegador (datos en vivo). Sin dependencias de Node.
+- `src/lib/stats.js`: cifras de los indicadores (último valor, variaciones, tarjetas, sparkline), compartidas entre build y navegador.
+- `src/scripts/live.js`: consulta en vivo de la API de series y actualización de la página.
 - `public/data/*.json`: snapshots generados (versionados para que el sitio funcione sin red).
 - `src/`: páginas (Inicio, `/tema/<slug>`, `/datos` = Todos los datos, `/datos/<id>` detalle, Acerca). Gráficos en SVG propio (`src/scripts/linechart.js` + `detail.js`), sin librerías. Temas, íconos y orden en `src/lib/topics.js`; formato de valores/unidades en `src/lib/format.js`.
 
@@ -57,9 +60,19 @@ Para encontrar URLs de CSV: `https://datos.gob.ar/api/3/action/package_show?id=<
 2. Agregá una entrada con `"source": "manual"` y `"file": "data/manual/tu-archivo.csv"` (ver `prueba-superficie-provincias` en el catálogo). Para series de tiempo usá `kind: "timeseries"`, `dateColumn` y `series`; para categorías, `kind: "categorical"` con `labelColumn` y `valueColumn`.
 3. `npm run fetch-data`.
 
+## Datos en vivo
+
+- **Qué se consulta en vivo:** los 12 indicadores con `source: "seriesapi"` (IPC, EMAE, tipo de cambio, reservas, base monetaria, BADLAR, desempleo, recaudación, haber mínimo, saldo comercial, importaciones, PIB trimestral). `apis.datos.gob.ar` responde con `Access-Control-Allow-Origin: *`.
+- **Qué no:** los CSV de CKAN (`infra.datos.gob.ar`) y la API de CKAN no envían cabeceras CORS, así que exportaciones, empleo por aglomerado, PIB en USD, expectativas de inflación y las series históricas sólo se actualizan al correr `npm run fetch-data`. Los manuales, también.
+- **Cómo funciona:** la página llega con los números del snapshot (build). En el navegador, `live.js` pide a la API **sólo el tramo final** de cada serie (desde el último dato del snapshot menos 24 meses, o 90 días en series diarias, para tomar revisiones), con `format=json&limit=1000&start_date=…` y sin transformaciones de la API. Ese tramo reemplaza las filas del snapshot desde su primera fecha y se recalculan variaciones y vista mensual con el mismo normalizador del build (`src/lib/normalize.js`). Después se actualizan tarjetas, cifras, «Último dato», gráfico y descargas.
+- **Una consulta por indicador y por página**, con caché de 15 minutos por pestaña (`sessionStorage`).
+- **Si la API falla** (timeout de 8 s, error HTTP o sin datos nuevos), queda el snapshot y la página dice «Copia del dd/mm/aaaa (no se pudo consultar la API en vivo)».
+- **Para probar el caso de falla:** en la consola del navegador, `localStorage.setItem('aed-api-base', 'https://host-inexistente.invalid/')` y recargar; para volver, `localStorage.removeItem('aed-api-base')`.
+- Elementos que se actualizan: los marcados con `data-live="<id>"` y `data-live-kind` (`card`, `figs`, `star`, `last`, `row`, `status`) y `data-live-asof` («Último dato publicado»).
+
 ## Cómo actualizar los datos
 
-Volvé a correr `npm run fetch-data` y hacé commit de `public/data/`. No hay actualización automática ni deploy configurados (ver «Pendiente»).
+Volvé a correr `npm run fetch-data` y hacé commit de `public/data/`. Es necesario para los datasets que no son de la API de series, y conviene igual para los de la API: el snapshot es el respaldo si la API no responde y define desde dónde se pide el tramo en vivo. No hay actualización automática ni deploy configurados (ver «Pendiente»).
 
 ## Reglas del normalizador
 
@@ -69,7 +82,7 @@ Volvé a correr `npm run fetch-data` y hacé commit de `public/data/`. No hay ac
 - Variaciones del IPC (mensual e interanual) calculadas acá a partir del nivel; no se usan las transformaciones de la API.
 - Series diarias: se guardan diarias y además un agregado mensual (vista por defecto).
 - Se recortan filas iniciales/finales donde todas las series elegidas son nulas.
-- La API de series se pagina de a 1000 filas.
+- La API de series se pagina de a 1000 filas (en el script y en la consulta en vivo).
 
 ## Atribución
 
@@ -88,7 +101,7 @@ Cada página de dataset muestra organismo fuente, enlace al dataset, licencia, f
 
 ## Pendiente / no verificado
 
-- Sin push, sin deploy (p. ej. Vercel) y sin jobs programados de actualización: requieren confirmación.
+- Sin push, sin deploy (p. ej. Vercel) y sin jobs programados de actualización: requieren confirmación. Sin actualización automática, los datasets de CKAN quedan con la fecha del último `fetch-data`.
 - Versión deflactada del haber mínimo con el IPC (opcional en el plan): no implementada.
 - Se revisó el sitio en el navegador integrado (escritorio y un ancho mobile de 375 px en una página); no se probó en otros navegadores ni con lector de pantalla.
 - El modo claro se implementó con CSS pero no se inspeccionó visualmente (el navegador de prueba usa modo oscuro). Los colores de series no se pasaron por `validate_palette.js`; se usan los slots de la paleta de referencia del skill `dataviz`.
