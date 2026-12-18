@@ -77,7 +77,9 @@ Para encontrar URLs de CSV: `https://datos.gob.ar/api/3/action/package_show?id=<
 
 ## Cómo actualizar los datos
 
-Volvé a correr `npm run fetch-data` y hacé commit de `public/data/`. Es necesario para los datasets que no son de la API de series, y conviene igual para los de la API: el snapshot es el respaldo si la API no responde y define desde dónde se pide el tramo en vivo. No hay actualización automática ni deploy configurados (ver «Pendiente»).
+Volvé a correr `npm run fetch-data` y hacé commit de `public/data/`. Es necesario para los datasets que no son de la API de series, y conviene igual para los de la API: el snapshot es el respaldo si la API no responde y define desde dónde se pide el tramo en vivo. Esto se hace solo todos los días con la GitHub Action `.github/workflows/update-data.yml` (06:00 de Argentina, también se puede lanzar a mano desde la pestaña Actions). Corre `fetch-data`, compila como control y, si cambió `public/data/`, commitea como `github-actions[bot]` y hace push; Vercel redeploya con cada push.
+
+Protección de los datos: si una fuente falla, devuelve vacío, trae menos filas que la copia guardada o un último dato más viejo, se conserva el JSON anterior (el sitio sigue mostrándolo), se guardan los demás y el script termina con código 1, así la corrida queda marcada como fallida en GitHub.
 
 ## Reglas del normalizador
 
@@ -111,7 +113,7 @@ Cada página de dataset muestra organismo fuente, enlace al dataset, licencia, f
 
 ## Pendiente / no verificado
 
-- Sin push, sin deploy (p. ej. Vercel) y sin jobs programados de actualización: requieren confirmación. Sin actualización automática, los datasets de CKAN quedan con la fecha del último `fetch-data`.
+- La actualización diaria depende de que la Action tenga permiso de escritura en el repo y de que Vercel esté conectado al repo.
 - Versión deflactada del haber mínimo con el IPC (opcional en el plan): no implementada.
 - Se revisó el sitio en el navegador integrado (escritorio y un ancho mobile de 375 px en una página); no se probó en otros navegadores ni con lector de pantalla.
 - El modo claro se implementó con CSS pero no se inspeccionó visualmente (el navegador de prueba usa modo oscuro). Los colores de series no se pasaron por `validate_palette.js`; se usan los slots de la paleta de referencia del skill `dataviz`.

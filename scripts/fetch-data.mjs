@@ -165,19 +165,31 @@ async function processEntry(entry) {
 const catalog = JSON.parse(await readFile(resolve(ROOT, 'data/catalog.json'), 'utf8'));
 await mkdir(OUT, { recursive: true });
 const summary = []; let failed = 0;
+// Copia anterior del snapshot (si existe), para no reemplazarla por datos peores.
+async function readPrevious(id) {
+  try { return JSON.parse(await readFile(resolve(OUT, `${id}.json`), 'utf8')); } catch { return null; }
+}
 for (const entry of catalog) {
+  const prev = await readPrevious(entry.id);
   try {
     const data = await processEntry(entry);
     if (!data.rows.length) throw new Error('0 filas tras normalizar');
+    // Protección para la actualización automática: si la fuente trae bastante menos historia
+    // que la copia anterior, o un último dato más viejo, se conserva la copia y se informa el error.
+    if (prev && !data.__keptPrevious && !data.isFallback) {
+      if (prev.rowCount && data.rowCount < prev.rowCount - 2) throw new Error(`trajo ${data.rowCount} filas y la copia tiene ${prev.rowCount}`);
+      if (prev.lastDataDate && data.lastDataDate && data.lastDataDate < prev.lastDataDate) throw new Error(`último dato ${data.lastDataDate} más viejo que la copia (${prev.lastDataDate})`);
+    }
     const kept = data.__keptPrevious; delete data.__keptPrevious;
     if (!kept) await writeFile(resolve(OUT, `${entry.id}.json`), JSON.stringify(data) + '\n', 'utf8');
     summary.push({ id: entry.id, filas: data.rowCount, frecuencia: data.frequency ?? '-', ultimo_dato: data.lastDataDate ?? '-', estado: kept ? 'OK (se conservó la copia anterior)' : data.isFallback ? 'OK (respaldo)' : 'OK' });
   } catch (e) {
-    failed++; summary.push({ id: entry.id, filas: 0, frecuencia: '-', ultimo_dato: '-', estado: 'ERROR: ' + e.message });
+    // El archivo anterior no se toca: el sitio sigue mostrando esa copia.
+    failed++; summary.push({ id: entry.id, filas: prev?.rowCount ?? 0, frecuencia: '-', ultimo_dato: prev?.lastDataDate ?? '-', estado: 'ERROR: ' + e.message + (prev ? ' (se conservó la copia anterior)' : ''), kept: !!prev });
   }
 }
-// índice liviano para el sitio
-const ids = summary.filter((s) => s.estado.startsWith('OK')).map((s) => s.id);
+// índice liviano para el sitio (incluye los que fallaron pero conservan su copia anterior)
+const ids = summary.filter((s) => s.estado.startsWith('OK') || s.kept).map((s) => s.id);
 await writeFile(resolve(OUT, 'index.json'), JSON.stringify({ generatedAt: new Date().toISOString(), ids }) + '\n', 'utf8');
 out('\n' + 'id'.padEnd(30) + 'filas'.padStart(7) + '  ' + 'frecuencia'.padEnd(12) + 'último dato'.padEnd(13) + 'estado');
 for (const s of summary) out(s.id.padEnd(30) + String(s.filas).padStart(7) + '  ' + s.frecuencia.padEnd(12) + s.ultimo_dato.padEnd(13) + s.estado);
