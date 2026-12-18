@@ -1,0 +1,34 @@
+---
+import Base from '../layouts/Base.astro';
+import Sparkline from '../components/Sparkline.astro';
+import { loadDatasets, headline } from '../lib/store.js';
+import { fmtDate, fmtVal } from '../lib/format.js';
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const all = loadDatasets();
+const featured = all.filter((d) => d.featured);
+const cards = featured.map((d) => {
+  const h = headline(d);
+  const rows = (d.monthlyRows ?? d.rows).filter((r) => r[h.idx + 1] != null).slice(-60);
+  return { d, h, spark: rows.map((r) => r[h.idx + 1]) };
+});
+---
+<Base title="ArgentinaEnDatos" description="Indicadores económicos y sociales de la Argentina con datos abiertos, siempre con su fuente.">
+  <p class="eyebrow">Datos abiertos del gobierno argentino</p>
+  <h1>La Argentina en números, con la fuente a la vista</h1>
+  <p class="lede">Inflación, actividad, empleo, tipo de cambio y más. Cada gráfico indica qué organismo publicó el dato, cuándo se actualizó y bajo qué licencia.</p>
+
+  <h2 style="margin-top:2rem">Indicadores destacados</h2>
+  <div class="grid">
+    {cards.map(({ d, h, spark }) => (
+      <article class="card">
+        <span class="pill">{d.category}</span>
+        <h3><a href={`${base}/datos/${d.id}`}>{d.title}</a></h3>
+        <div class="big">{fmtVal(h.value, h.series.unit)}</div>
+        <div class="sub">{h.series.label} · {fmtDate(h.date, d.monthlyRows ? 'monthly' : d.frequency)}{d.monthlyRows ? ' (prom. mensual)' : ''}</div>
+        <Sparkline values={spark} />
+        <div class="src">Fuente: {d.sourceOrg} · {d.license}</div>
+      </article>
+    ))}
+  </div>
+  <p style="margin-top:1.5rem"><a class="btn secondary" href={`${base}/catalogo`}>Ver todo el catálogo ({all.length} conjuntos de datos)</a></p>
+</Base>

@@ -1,0 +1,19 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="Acerca de" description="Qué es ArgentinaEnDatos, de dónde salen los datos y cómo agregar los tuyos.">
+  <h1>Acerca de</h1>
+  <div class="prose">
+    <p class="lede">ArgentinaEnDatos es un sitio independiente que muestra datos abiertos del gobierno argentino en gráficos simples, siempre con su fuente.</p>
+    <h2>De dónde salen los datos</h2>
+    <p>Los datos provienen del portal <a href="https://datos.gob.ar">datos.gob.ar</a>: archivos CSV de su catálogo y la <a href="https://apis.datos.gob.ar/series/api/">API de series de tiempo</a>. Los organismos productores (INDEC, BCRA, Ministerio de Economía, ANSES, entre otros) se indican en cada gráfico. Los datos no se consultan en vivo: un script descarga «fotos» (snapshots) y el sitio lee esas copias locales, por lo que la fecha de «Descargado» puede ser anterior a la del dato más reciente de la fuente.</p>
+    <h2>Licencia</h2>
+    <p>Los conjuntos de datos están bajo licencia <a href="https://creativecommons.org/licenses/by/4.0/deed.es">Creative Commons Atribución 4.0 (CC BY 4.0)</a>. Cada gráfico muestra organismo fuente, enlace al dataset, licencia y fecha de última actualización.</p>
+    <h2>Cómo se calculan algunos indicadores</h2>
+    <p>Las variaciones mensual e interanual del IPC se calculan en este sitio a partir del nivel del índice publicado por el INDEC. El tipo de cambio es el de valuación oficial del BCRA; <strong>no</strong> es el dólar blue ni el MEP. Las celdas vacías de las fuentes se muestran como «sin dato», nunca como cero.</p>
+    <h2>Cómo agregar datos propios</h2>
+    <p>Poné un archivo CSV (UTF-8) en <code>data/manual/</code>, agregá una entrada con <code>"source": "manual"</code> en <code>data/catalog.json</code> y ejecutá <code>npm run fetch-data</code>. El detalle está en el README del proyecto.</p>
+    <h2>Qué no incluye</h2>
+    <p>Dólar blue/MEP/CCL, Merval, riesgo país, canasta básica, pobreza nacional, resultado fiscal y deuda pública: no hay una serie vigente y confiable disponible en las fuentes usadas.</p>
+  </div>
+</Base>

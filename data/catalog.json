@@ -1,0 +1,635 @@
+[
+  {
+    "source": "seriesapi",
+    "license": "CC BY 4.0",
+    "frequency": "auto",
+    "chart": "line",
+    "kind": "timeseries",
+    "id": "ipc",
+    "title": "Inflación: IPC nacional",
+    "category": "Inflación",
+    "featured": true,
+    "description": "Índice de Precios al Consumidor, nivel general nacional (base dic 2016 = 100). Las variaciones mensual e interanual se calculan en este sitio a partir del nivel del índice.",
+    "sourceOrg": "INDEC",
+    "ids": [
+      "148.3_INIVELNAL_DICI_M_26"
+    ],
+    "series": [
+      {
+        "column": "148.3_INIVELNAL_DICI_M_26",
+        "label": "Nivel del índice (dic 2016 = 100)",
+        "unit": "índice",
+        "derived": [
+          {
+            "type": "yoy",
+            "label": "Variación interanual",
+            "unit": "%",
+            "default": true
+          },
+          {
+            "type": "mom",
+            "label": "Variación mensual",
+            "unit": "%"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "source": "seriesapi",
+    "license": "CC BY 4.0",
+    "frequency": "auto",
+    "chart": "line",
+    "kind": "timeseries",
+    "id": "emae",
+    "title": "Actividad económica: EMAE",
+    "category": "Economía",
+    "featured": true,
+    "description": "Estimador Mensual de Actividad Económica, serie original e índice desestacionalizado (base 2004 = 100).",
+    "sourceOrg": "INDEC",
+    "ids": [
+      "143.3_NO_PR_2004_A_21",
+      "143.3_NO_PR_2004_A_31"
+    ],
+    "series": [
+      {
+        "column": "143.3_NO_PR_2004_A_21",
+        "label": "Serie original",
+        "unit": "índice 2004=100"
+      },
+      {
+        "column": "143.3_NO_PR_2004_A_31",
+        "label": "Desestacionalizada",
+        "unit": "índice 2004=100",
+        "default": true
+      }
+    ]
+  },
+  {
+    "source": "seriesapi",
+    "license": "CC BY 4.0",
+    "frequency": "auto",
+    "chart": "line",
+    "kind": "timeseries",
+    "id": "tipo-cambio",
+    "title": "Tipo de cambio oficial (valuación BCRA)",
+    "category": "Finanzas y moneda",
+    "featured": true,
+    "description": "Tipo de cambio de valuación del BCRA (pesos por dólar). Es la cotización oficial; NO es el dólar blue ni el MEP ni el CCL.",
+    "sourceOrg": "BCRA",
+    "ids": [
+      "92.2_TIPO_CAMBIION_0_0_21_24"
+    ],
+    "aggregate": "mean",
+    "series": [
+      {
+        "column": "92.2_TIPO_CAMBIION_0_0_21_24",
+        "label": "Pesos por USD (oficial)",
+        "unit": "pesos por USD",
+        "default": true
+      }
+    ],
+    "notes": "Serie diaria. El gráfico muestra el promedio mensual; podés cambiar a la vista diaria."
+  },
+  {
+    "source": "seriesapi",
+    "license": "CC BY 4.0",
+    "frequency": "auto",
+    "chart": "line",
+    "kind": "timeseries",
+    "id": "reservas",
+    "title": "Reservas internacionales del BCRA",
+    "category": "Finanzas y moneda",
+    "description": "Reservas internacionales del Banco Central.",
+    "sourceOrg": "BCRA",
+    "ids": [
+      "174.1_RRVAS_IDOS_0_0_36"
+    ],
+    "aggregate": "last",
+    "series": [
+      {
+        "column": "174.1_RRVAS_IDOS_0_0_36",
+        "label": "Reservas internacionales",
+        "unit": "millones USD",
+        "default": true
+      }
+    ],
+    "notes": "El último dato publicado es anterior al de otros indicadores; se muestra la fecha del último dato."
+  },
+  {
+    "source": "seriesapi",
+    "license": "CC BY 4.0",
+    "frequency": "auto",
+    "chart": "line",
+    "kind": "timeseries",
+    "id": "base-monetaria",
+    "title": "Base monetaria",
+    "category": "Finanzas y moneda",
+    "description": "Saldo de la base monetaria.",
+    "sourceOrg": "BCRA",
+    "ids": [
+      "331.1_SALDO_BASERIA__15"
+    ],
+    "aggregate": "last",
+    "series": [
+      {
+        "column": "331.1_SALDO_BASERIA__15",
+        "label": "Saldo de la base monetaria",
+        "unit": "millones de pesos",
+        "default": true
+      }
+    ]
+  },
+  {
+    "source": "seriesapi",
+    "license": "CC BY 4.0",
+    "frequency": "auto",
+    "chart": "line",
+    "kind": "timeseries",
+    "id": "badlar",
+    "title": "Tasa BADLAR",
+    "category": "Finanzas y moneda",
+    "description": "Tasa de interés BADLAR de bancos privados (depósitos a plazo fijo de más de un millón de pesos).",
+    "sourceOrg": "BCRA",
+    "ids": [
+      "89.1_TIB_0_0_20"
+    ],
+    "aggregate": "mean",
+    "series": [
+      {
+        "column": "89.1_TIB_0_0_20",
+        "label": "BADLAR",
+        "unit": "%",
+        "default": true
+      }
+    ]
+  },
+  {
+    "source": "seriesapi",
+    "license": "CC BY 4.0",
+    "frequency": "auto",
+    "chart": "line",
+    "kind": "timeseries",
+    "id": "desempleo",
+    "title": "Desempleo: tasa total (EPH)",
+    "category": "Empleo",
+    "featured": true,
+    "description": "Tasa de desocupación total, Encuesta Permanente de Hogares continua (trimestral).",
+    "sourceOrg": "INDEC",
+    "ids": [
+      "45.2_ECTDT_0_T_33"
+    ],
+    "series": [
+      {
+        "column": "45.2_ECTDT_0_T_33",
+        "label": "Tasa de desempleo",
+        "unit": "%",
+        "scale": 100,
+        "default": true
+      }
+    ]
+  },
+  {
+    "source": "seriesapi",
+    "license": "CC BY 4.0",
+    "frequency": "auto",
+    "chart": "line",
+    "kind": "timeseries",
+    "id": "recaudacion",
+    "title": "Recaudación tributaria total",
+    "category": "Sector público",
+    "description": "Recaudación tributaria nacional total, en millones de pesos corrientes.",
+    "sourceOrg": "Secretaría de Hacienda",
+    "ids": [
+      "172.3_TL_RECAION_M_0_0_17"
+    ],
+    "series": [
+      {
+        "column": "172.3_TL_RECAION_M_0_0_17",
+        "label": "Recaudación total",
+        "unit": "millones de pesos",
+        "default": true
+      }
+    ]
+  },
+  {
+    "source": "seriesapi",
+    "license": "CC BY 4.0",
+    "frequency": "auto",
+    "chart": "line",
+    "kind": "timeseries",
+    "id": "haber-minimo",
+    "title": "Haber mínimo jubilatorio",
+    "category": "Previsión social",
+    "featured": true,
+    "description": "Haber mínimo jubilatorio en pesos corrientes.",
+    "sourceOrg": "ANSES",
+    "ids": [
+      "58.1_MP_0_M_13"
+    ],
+    "series": [
+      {
+        "column": "58.1_MP_0_M_13",
+        "label": "Haber mínimo",
+        "unit": "pesos corrientes",
+        "default": true
+      }
+    ],
+    "notes": "Valores nominales (pesos corrientes): no están ajustados por inflación."
+  },
+  {
+    "source": "seriesapi",
+    "license": "CC BY 4.0",
+    "frequency": "auto",
+    "chart": "line",
+    "kind": "timeseries",
+    "id": "saldo-comercial",
+    "title": "Saldo comercial",
+    "category": "Comercio exterior",
+    "description": "Saldo de la balanza comercial (exportaciones menos importaciones).",
+    "sourceOrg": "INDEC",
+    "ids": [
+      "74.3_ISC_0_M_19"
+    ],
+    "series": [
+      {
+        "column": "74.3_ISC_0_M_19",
+        "label": "Saldo comercial",
+        "unit": "millones USD",
+        "default": true
+      }
+    ]
+  },
+  {
+    "source": "seriesapi",
+    "license": "CC BY 4.0",
+    "frequency": "auto",
+    "chart": "line",
+    "kind": "timeseries",
+    "id": "importaciones",
+    "title": "Importaciones totales",
+    "category": "Comercio exterior",
+    "description": "Importaciones totales en dólares FOB.",
+    "sourceOrg": "INDEC",
+    "ids": [
+      "78.3_IIT_0_A_25"
+    ],
+    "series": [
+      {
+        "column": "78.3_IIT_0_A_25",
+        "label": "Importaciones totales",
+        "unit": "USD FOB",
+        "default": true
+      }
+    ]
+  },
+  {
+    "source": "seriesapi",
+    "license": "CC BY 4.0",
+    "frequency": "auto",
+    "chart": "line",
+    "kind": "timeseries",
+    "id": "pib-trimestral",
+    "title": "PIB trimestral (precios constantes de 2004)",
+    "category": "Economía",
+    "description": "Producto Interno Bruto a precios constantes de 2004.",
+    "sourceOrg": "INDEC",
+    "ids": [
+      "9.2_PP2_2004_T_16"
+    ],
+    "series": [
+      {
+        "column": "9.2_PP2_2004_T_16",
+        "label": "PIB a precios de 2004",
+        "unit": "millones de pesos",
+        "default": true
+      }
+    ]
+  },
+  {
+    "source": "datosgobar",
+    "sourceOrg": "INDEC",
+    "license": "CC BY 4.0",
+    "dateColumn": "indice_tiempo",
+    "frequency": "auto",
+    "id": "exportaciones-anual",
+    "title": "Exportaciones por rubro (anual)",
+    "category": "Comercio exterior",
+    "kind": "timeseries",
+    "chart": "line",
+    "description": "Exportaciones FOB por rubro, valores anuales.",
+    "url": "https://infra.datos.gob.ar/catalog/sspm/dataset/75/distribution/75.1/download/exportaciones-anual.csv",
+    "datasetPage": "https://datos.gob.ar/dataset/exportaciones-fob-por-rubro",
+    "series": [
+      {
+        "column": "ica_exportaciones_total_general",
+        "label": "Total general",
+        "unit": "millones USD",
+        "default": true
+      },
+      {
+        "column": "ica_exportaciones_total_productos_primarios",
+        "label": "Productos primarios",
+        "unit": "millones USD"
+      },
+      {
+        "column": "ica_total_moa",
+        "label": "Manufacturas de origen agropecuario (MOA)",
+        "unit": "millones USD"
+      },
+      {
+        "column": "ica_total_moi",
+        "label": "Manufacturas de origen industrial (MOI)",
+        "unit": "millones USD"
+      },
+      {
+        "column": "total_combustibles_energia",
+        "label": "Combustibles y energía",
+        "unit": "millones USD"
+      }
+    ]
+  },
+  {
+    "source": "datosgobar",
+    "sourceOrg": "INDEC",
+    "license": "CC BY 4.0",
+    "dateColumn": "indice_tiempo",
+    "frequency": "auto",
+    "id": "exportaciones-mensual",
+    "title": "Exportaciones por rubro (mensual)",
+    "category": "Comercio exterior",
+    "kind": "timeseries",
+    "chart": "line",
+    "description": "Exportaciones FOB por rubro, valores mensuales.",
+    "url": "https://infra.datos.gob.ar/catalog/sspm/dataset/75/distribution/75.3/download/exportaciones-mensual.csv",
+    "datasetPage": "https://datos.gob.ar/dataset/exportaciones-fob-por-rubro",
+    "series": [
+      {
+        "column": "ica_exportaciones_total_general",
+        "label": "Total general",
+        "unit": "millones USD",
+        "default": true
+      },
+      {
+        "column": "ica_exportaciones_total_productos_primarios",
+        "label": "Productos primarios",
+        "unit": "millones USD"
+      },
+      {
+        "column": "ica_total_moa",
+        "label": "Manufacturas de origen agropecuario (MOA)",
+        "unit": "millones USD"
+      },
+      {
+        "column": "ica_total_moi",
+        "label": "Manufacturas de origen industrial (MOI)",
+        "unit": "millones USD"
+      },
+      {
+        "column": "ica_total_combustibles_energia",
+        "label": "Combustibles y energía",
+        "unit": "millones USD"
+      }
+    ]
+  },
+  {
+    "source": "datosgobar",
+    "sourceOrg": "BCRA",
+    "license": "CC BY 4.0",
+    "dateColumn": "indice_tiempo",
+    "frequency": "auto",
+    "id": "expectativas-inflacion",
+    "title": "Expectativas de inflación a 12 meses",
+    "category": "Inflación",
+    "kind": "timeseries",
+    "chart": "line",
+    "featured": true,
+    "description": "Expectativa de inflación a doce meses (mediana y promedio), relevamiento mensual del BCRA.",
+    "url": "https://infra.datos.gob.ar/catalog/sspm/dataset/431/distribution/431.1/download/expectativas-inflacion-a-doce-mes.csv",
+    "datasetPage": "https://datos.gob.ar/dataset/expectativas-de-inflacion",
+    "series": [
+      {
+        "column": "expectativa_inflacion_mediana",
+        "label": "Mediana",
+        "unit": "%",
+        "default": true
+      },
+      {
+        "column": "expectativa_inflacion_promedio",
+        "label": "Promedio",
+        "unit": "%",
+        "default": true
+      }
+    ]
+  },
+  {
+    "source": "datosgobar",
+    "sourceOrg": "INDEC",
+    "license": "CC BY 4.0",
+    "dateColumn": "indice_tiempo",
+    "frequency": "auto",
+    "id": "empleo-aglomerados-mensual",
+    "title": "Población empleada por aglomerado (mensual)",
+    "category": "Empleo",
+    "kind": "timeseries",
+    "chart": "line",
+    "description": "Índice de población empleada por aglomerado urbano (base ~100). El recurso se llama «trimestrales» pero sus filas son mensuales.",
+    "url": "https://infra.datos.gob.ar/catalog/sspm/dataset/51/distribution/51.3/download/poblacion-empleada-total-por-aglomerado-urbano-encuesta-indicadores-laborales-trimestrales.csv",
+    "datasetPage": "https://datos.gob.ar/dataset/empleo-total-por-aglomerado",
+    "series": [
+      {
+        "column": "indice_gran_buenos_aires",
+        "label": "Gran Buenos Aires",
+        "unit": "índice",
+        "default": true
+      },
+      {
+        "column": "indice_gran_cordoba",
+        "label": "Gran Córdoba",
+        "unit": "índice",
+        "default": true
+      },
+      {
+        "column": "indice_gran_rosario",
+        "label": "Gran Rosario",
+        "unit": "índice",
+        "default": true
+      },
+      {
+        "column": "indice_gran_mendoza",
+        "label": "Gran Mendoza",
+        "unit": "índice",
+        "default": true
+      }
+    ]
+  },
+  {
+    "source": "datosgobar",
+    "sourceOrg": "INDEC",
+    "license": "CC BY 4.0",
+    "dateColumn": "indice_tiempo",
+    "frequency": "auto",
+    "id": "empleo-aglomerados-anual",
+    "title": "Población empleada por aglomerado (anual)",
+    "category": "Empleo",
+    "kind": "timeseries",
+    "chart": "line",
+    "description": "Índice de población empleada por aglomerado urbano, valores anuales.",
+    "url": "https://infra.datos.gob.ar/catalog/sspm/dataset/51/distribution/51.1/download/poblacion-empleada-total-por-aglomerado-urbano-encuesta-indicadores-laborales-anual.csv",
+    "datasetPage": "https://datos.gob.ar/dataset/empleo-total-por-aglomerado",
+    "series": [
+      {
+        "column": "indice_gran_buenos_aires",
+        "label": "Gran Buenos Aires",
+        "unit": "índice",
+        "default": true
+      },
+      {
+        "column": "indice_gran_cordoba",
+        "label": "Gran Córdoba",
+        "unit": "índice",
+        "default": true
+      },
+      {
+        "column": "indice_gran_rosario",
+        "label": "Gran Rosario",
+        "unit": "índice",
+        "default": true
+      },
+      {
+        "column": "indice_gran_mendoza",
+        "label": "Gran Mendoza",
+        "unit": "índice",
+        "default": true
+      }
+    ]
+  },
+  {
+    "source": "datosgobar",
+    "sourceOrg": "INDEC",
+    "license": "CC BY 4.0",
+    "dateColumn": "indice_tiempo",
+    "frequency": "auto",
+    "id": "pobreza-gba",
+    "title": "Pobreza e indigencia en el Gran Buenos Aires (EPH puntual)",
+    "category": "Pobreza",
+    "kind": "timeseries",
+    "chart": "line",
+    "description": "Porcentaje de hogares y personas bajo la línea de pobreza e indigencia, GBA, EPH puntual (mayo y octubre/noviembre).",
+    "url": "https://infra.datos.gob.ar/catalog/sspm/dataset/60/distribution/60.1/download/hogares-por-debajo-linea-pobreza-e-indigencia-eph-puntual.csv",
+    "datasetPage": "https://datos.gob.ar/dataset/pobreza-e-indigencia-eph-puntual",
+    "series": [
+      {
+        "column": "pobres_personas",
+        "label": "Personas bajo la línea de pobreza",
+        "unit": "%",
+        "scale": 100,
+        "default": true
+      },
+      {
+        "column": "pobres_hogares",
+        "label": "Hogares bajo la línea de pobreza",
+        "unit": "%",
+        "scale": 100
+      },
+      {
+        "column": "indigentes_poblacion",
+        "label": "Personas bajo la línea de indigencia",
+        "unit": "%",
+        "scale": 100,
+        "default": true
+      },
+      {
+        "column": "indigentes_hogares",
+        "label": "Hogares bajo la línea de indigencia",
+        "unit": "%",
+        "scale": 100
+      }
+    ],
+    "notes": "Serie histórica discontinuada: llega hasta 2003 (EPH puntual)."
+  },
+  {
+    "source": "datosgobar",
+    "sourceOrg": "INDEC",
+    "license": "CC BY 4.0",
+    "dateColumn": "indice_tiempo",
+    "frequency": "auto",
+    "id": "indice-salarios",
+    "title": "Índice de salarios por sector (mensual, base 2012)",
+    "category": "Salarios",
+    "kind": "timeseries",
+    "chart": "line",
+    "description": "Índice de salarios por sector, valores mensuales (serie con modificación por decreto).",
+    "url": "https://infra.datos.gob.ar/catalog/sspm/dataset/56/distribution/56.2/download/indice-salarios-base-2012-valores-mensuales.csv",
+    "datasetPage": "https://datos.gob.ar/dataset/indice-de-salarios-base-2012",
+    "series": [
+      {
+        "column": "nivel_gral_mod_decreto",
+        "label": "Nivel general",
+        "unit": "índice",
+        "default": true
+      },
+      {
+        "column": "sector_priv_regis_mod_decreto",
+        "label": "Sector privado registrado",
+        "unit": "índice",
+        "default": true
+      },
+      {
+        "column": "sector_priv_no_regis_mod_decreto",
+        "label": "Sector privado no registrado",
+        "unit": "índice"
+      },
+      {
+        "column": "sector_pub_mod_decreto",
+        "label": "Sector público",
+        "unit": "índice",
+        "default": true
+      }
+    ]
+  },
+  {
+    "source": "datosgobar",
+    "sourceOrg": "INDEC",
+    "license": "CC BY 4.0",
+    "dateColumn": "indice_tiempo",
+    "frequency": "auto",
+    "id": "pib-usd",
+    "title": "PIB en dólares y per cápita (anual)",
+    "category": "Economía",
+    "kind": "timeseries",
+    "chart": "line",
+    "description": "PIB a precios corrientes en dólares, y PIB per cápita en dólares, valores anuales.",
+    "url": "https://infra.datos.gob.ar/catalog/sspm/dataset/9/distribution/9.1/download/producto-interno-bruto-precios-corrientes-valores-anuales-base-2004.csv",
+    "datasetPage": "https://datos.gob.ar/dataset/producto-interno-bruto-en-dolares-producto-interno-bruto-per-capita-y-poblacion",
+    "series": [
+      {
+        "column": "pib_dolares_precios_corrientes",
+        "label": "PIB en dólares corrientes",
+        "unit": "millones USD",
+        "default": true
+      },
+      {
+        "column": "pib_per_capita_dolares_corrientes",
+        "label": "PIB per cápita en dólares",
+        "unit": "USD por habitante"
+      }
+    ]
+  },
+  {
+    "id": "prueba-superficie-provincias",
+    "title": "Prueba manual: superficie de provincias",
+    "description": "CSV manual de prueba (valores aproximados de superficie, km²). Incluye una celda vacía a propósito para verificar que se trata como «sin dato» y no como 0.",
+    "category": "Datos manuales",
+    "kind": "categorical",
+    "source": "manual",
+    "file": "data/manual/ejemplo-superficie-provincias.csv",
+    "sourceOrg": "Carga manual (ejemplo de prueba)",
+    "license": "Sin licencia declarada (dato de prueba)",
+    "labelColumn": "provincia",
+    "valueColumn": "superficie_km2",
+    "valueLabel": "Superficie",
+    "unit": "km²",
+    "chart": "bar"
+  }
+]

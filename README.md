@@ -1,0 +1,85 @@
+# ArgentinaEnDatos
+
+Sitio en español (Astro, estático) que muestra datos abiertos del gobierno argentino (datos.gob.ar) y datos cargados a mano. Los datos **no se piden desde el navegador**: `scripts/fetch-data.mjs` descarga, normaliza y guarda snapshots en `public/data/<id>.json`, y el sitio sólo lee esos archivos.
+
+## Cómo correrlo
+
+```bash
+npm install
+npm run fetch-data   # descarga y normaliza todo el catálogo (sale con código 1 si algo falla)
+npm run dev          # http://localhost:4321
+npm run build        # sitio estático en dist/
+```
+
+Requiere Node 22+ (probado con Node 24). Si agregás o quitás datasets con el servidor de desarrollo corriendo, reiniciá el servidor (o guardá un archivo de `src/`) para que Astro regenere las rutas.
+
+## Estructura
+
+- `data/catalog.json`: única fuente de verdad. Una entrada = un dataset.
+- `data/manual/*.csv`: datos cargados a mano.
+- `scripts/fetch-data.mjs`: descarga + normalizador.
+- `public/data/*.json`: snapshots generados (versionados para que el sitio funcione sin red).
+- `src/`: páginas (Inicio, Catálogo, detalle por dataset, Acerca de) y `src/scripts/detail.js` (gráfico con Chart.js).
+
+## Cómo agregar un dataset
+
+Agregá una entrada a `data/catalog.json` y corré `npm run fetch-data`. Campos:
+
+| Campo | Descripción |
+|---|---|
+| `id`, `title`, `description`, `category` | Identificador (URL: `/datos/<id>`), textos en español, tema del catálogo. |
+| `kind` | `timeseries` o `categorical`. |
+| `source` | `datosgobar` (CSV de CKAN, usa `url`), `seriesapi` (API de series, usa `ids`) o `manual` (usa `file`). |
+| `datasetPage`, `sourceOrg`, `license` | Atribución. Para `datosgobar`, `datasetPage` debe terminar en el *name* del paquete CKAN: de ahí se toma `metadata_modified`. |
+| `dateColumn` | Columna de fecha (por defecto `indice_tiempo`). |
+| `series[]` | `{ column, label, unit, scale?, default?, derived? }`. `scale: 100` convierte fracciones a %. `derived: [{type:"yoy"\|"mom", label, unit, default}]` calcula variaciones interanual/mensual en el normalizador. |
+| `ids` | Sólo `seriesapi`: IDs de serie; `series[].column` debe ser uno de esos IDs. |
+| `aggregate` | Para series diarias: `mean` (defecto) o `last`, usado para la vista mensual. |
+| `labelColumn`, `valueColumn`, `valueLabel`, `unit` | Sólo `categorical`. |
+| `chart` | `line` o `bar`. |
+| `featured` | `true` para mostrarlo en Inicio. |
+| `notes` | Aviso que se muestra en la página del dataset. |
+
+Para encontrar URLs de CSV: `https://datos.gob.ar/api/3/action/package_show?id=<name>` → `resources[].url`.
+
+## Cómo agregar un CSV manual
+
+1. Guardá el CSV en UTF-8 en `data/manual/` (con encabezado; celdas vacías = sin dato).
+2. Agregá una entrada con `"source": "manual"` y `"file": "data/manual/tu-archivo.csv"` (ver `prueba-superficie-provincias` en el catálogo). Para series de tiempo usá `kind: "timeseries"`, `dateColumn` y `series`; para categorías, `kind: "categorical"` con `labelColumn` y `valueColumn`.
+3. `npm run fetch-data`.
+
+## Cómo actualizar los datos
+
+Volvé a correr `npm run fetch-data` y hacé commit de `public/data/`. No hay actualización automática ni deploy configurados (ver «Pendiente»).
+
+## Reglas del normalizador
+
+- Celdas vacías o no numéricas → `null` (nunca `0`); se muestran como «sin dato».
+- Lectura y escritura en UTF-8 explícito (se descarta el BOM de entrada).
+- La frecuencia se infiere por la mediana de diferencias entre fechas, no por el nombre del recurso (ej.: el recurso 51.3 se llama «trimestrales» pero es mensual).
+- Variaciones del IPC (mensual e interanual) calculadas acá a partir del nivel; no se usan las transformaciones de la API.
+- Series diarias: se guardan diarias y además un agregado mensual (vista por defecto).
+- Se recortan filas iniciales/finales donde todas las series elegidas son nulas.
+- La API de series se pagina de a 1000 filas.
+
+## Atribución
+
+Cada página de dataset muestra organismo fuente, enlace al dataset, licencia, fecha de última actualización (`metadata_modified` de CKAN; para la API de series y los datos manuales, la fecha de descarga, y se aclara en pantalla) y fecha del último dato. La licencia declarada de los datasets de datos.gob.ar es CC BY 4.0.
+
+## Observaciones sobre los datos (al 2026-12-18)
+
+- `exportaciones-mensual`: la columna de combustibles se llama `ica_total_combustibles_energia` (en el anual es `total_combustibles_energia`).
+- `pobreza-gba`: la serie termina en 2003 (EPH puntual, discontinuada); no es un indicador vigente.
+- `indice-salarios`: el CSV mensual de base 2012 termina en 2016-12; para las columnas de sector no registrado, que terminan antes, hay huecos. No es un indicador vigente. Se usan las columnas «mod_decreto».
+- `pib-usd`: el recurso 9.1 corresponde a «PIB a precios corrientes, valores anuales, base 2004» e incluye `pib_dolares_precios_corrientes` y `pib_per_capita_dolares_corrientes`; se usaron esas dos.
+- `expectativas-inflacion` termina en 2026-01; `reservas` en 2026-04; `base-monetaria` en 2026-05 (se muestra la fecha del último dato, no la de hoy).
+- Las unidades de `exportaciones-*` («millones USD») y de `base-monetaria` («millones de pesos», según metadata de la API) provienen del catálogo/metadata; para exportaciones no se verificó la unidad contra el diccionario de la fuente.
+- El tipo de cambio es el de valuación oficial del BCRA, no dólar blue/MEP/CCL.
+- Fuera de alcance (ver `PLAN.md`): dólar blue/MEP, Merval, riesgo país, canasta básica, pobreza nacional, resultado fiscal y deuda.
+
+## Pendiente / no verificado
+
+- Sin push, sin deploy (p. ej. Vercel) y sin jobs programados de actualización: requieren confirmación.
+- Versión deflactada del haber mínimo con el IPC (opcional en el plan): no implementada.
+- Se revisó el sitio en el navegador integrado (escritorio y un ancho mobile de 375 px en una página); no se probó en otros navegadores ni con lector de pantalla.
+- El modo claro se implementó con CSS pero no se inspeccionó visualmente (el navegador de prueba usa modo oscuro). Los colores de series no se pasaron por `validate_palette.js`; se usan los slots de la paleta de referencia del skill `dataviz`.

@@ -1,0 +1,11 @@
+---
+const { values = [], color = 'var(--series-1)' } = Astro.props;
+const v = values.filter((x) => x != null);
+const W = 300, H = 56, P = 3;
+let d = '';
+if (v.length > 1) {
+  const min = Math.min(...v), max = Math.max(...v), span = max - min || 1;
+  d = v.map((x, i) => `${i ? 'L' : 'M'}${(P + (i / (v.length - 1)) * (W - 2 * P)).toFixed(1)},${(H - P - ((x - min) / span) * (H - 2 * P)).toFixed(1)}`).join('');
+}
+---
+<svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d={d} fill="none" stroke={color} stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke" /></svg>

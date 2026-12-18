@@ -1,0 +1,16 @@
+---
+import { fmtDate } from '../lib/format.js';
+const { d } = Astro.props;
+const fetched = d.fetchedAt.slice(0, 10).split('-').reverse().join('/');
+const upd = d.updatedAt.slice(0, 10).split('-').reverse().join('/');
+---
+<div class="attrib">
+  <dl>
+    <dt>Fuente</dt><dd>{d.sourceOrg}</dd>
+    <dt>Dataset</dt><dd>{d.datasetPage ? <a href={d.datasetPage} rel="noopener">{d.datasetPage.replace(/^https?:\/\//, '')}</a> : 'Carga manual (data/manual)'}</dd>
+    <dt>Licencia</dt><dd>{d.license}</dd>
+    <dt>Última actualización</dt><dd>{upd}{d.updatedIsFetchDate ? ' (fecha de descarga: la fuente no informa fecha de modificación)' : ' (según la fuente)'}</dd>
+    {d.lastDataDate && <><dt>Último dato</dt><dd>{fmtDate(d.lastDataDate, d.frequency)}</dd></>}
+    <dt>Descargado</dt><dd>{fetched}</dd>
+  </dl>
+</div>

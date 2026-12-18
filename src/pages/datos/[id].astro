@@ -1,0 +1,39 @@
+---
+import Base from '../../layouts/Base.astro';
+import Attribution from '../../components/Attribution.astro';
+import { loadDatasets, headline } from '../../lib/store.js';
+import { fmtDate, fmtVal, FREQ_LABEL } from '../../lib/format.js';
+export function getStaticPaths() { return loadDatasets().map((d) => ({ params: { id: d.id }, props: { d } })); }
+const { d } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const h = d.kind === 'timeseries' ? headline(d) : null;
+---
+<Base title={d.title} description={d.description}>
+  <p class="crumbs"><a href={`${base}/catalogo`}>Catálogo</a> › {d.category}</p>
+  <h1>{d.title}</h1>
+  <p class="lede">{d.description}</p>
+  {d.notes && <p class="note">{d.notes}</p>}
+  {h && (
+    <div class="kpi">
+      <div><b>{fmtVal(h.value, h.series.unit)}</b><span>{h.series.label}{d.monthlyRows ? ' (prom. mensual)' : ''} · {fmtDate(h.date, d.monthlyRows ? 'monthly' : d.frequency)}</span></div>
+      <div><b>{FREQ_LABEL[d.frequency]}</b><span>Frecuencia (inferida de las fechas)</span></div>
+      <div><b>{fmtDate(d.lastDataDate, d.frequency)}</b><span>Último dato publicado</span></div>
+    </div>
+  )}
+  <section class="panel" id="app" data-src={`${base}/data/${d.id}.json`} aria-label="Gráfico y controles">
+    <div class="controls" id="controls" hidden></div>
+    <div class="toggles" id="toggles" role="group" aria-label="Series visibles"></div>
+    <div class={`chart-box ${d.kind === 'categorical' ? 'bars' : ''}`}><canvas id="chart" role="img" aria-label={`Gráfico: ${d.title}`}></canvas></div>
+    <p class="status" id="status" role="status">Cargando datos…</p>
+    <details class="table-view"><summary>Ver como tabla</summary><div class="tbl-scroll"><table id="tbl"></table></div></details>
+    <div class="actions">
+      <button class="btn" id="dl-csv" type="button">Descargar CSV</button>
+      <a class="btn secondary" id="dl-json" href={`${base}/data/${d.id}.json`} download={`${d.id}.json`}>Descargar JSON</a>
+    </div>
+    <Attribution d={d} />
+  </section>
+  <script>
+    import { initDetail } from '../../scripts/detail.js';
+    initDetail(document.getElementById('app'));
+  </script>
+</Base>
